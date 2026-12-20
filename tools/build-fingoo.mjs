@@ -134,12 +134,16 @@ function arm(out,s,angle,bend,lift,retract){
  out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg};
 }
 // One continuous silhouette from the shoulders to both hooves.
-function bodyPose(out,lean,shift,lower,air){
+function bodyPose(out,lean,shift,lower,air,flight){
  const sides=[];
  for(const d of [1,-1]){
   const s=d===1?'R':'L';
-  const ang=air*(d===1?13:6),a=ang*rad;
-  const x=35+(d===1?9:5)*air, y=42-lower-air*(d===1?8:1);
+  // Keep the soles still on the floor. Stagger the tuck, then reach
+  // down before contact so both feet are level at touchdown.
+  const phase=sat((flight-(d===1?.055:.11))/(d===1?.89:.85));
+  const tuck=Math.sin(Math.PI*phase)**2;
+  const ang=tuck*(d===1?12:7),a=ang*rad;
+  const x=35+(d===1?8:5)*tuck, y=42-lower-tuck*(d===1?7:3);
   const p=(u,v)=>[d*(x+u*Math.cos(a)+v*Math.sin(a)),y-u*Math.sin(a)+v*Math.cos(a)];
   out['foot'+s]={x:d*x,y,rotation:-ang*d};
   const h=shift+Math.sin(lean*rad)*77;
@@ -163,35 +167,40 @@ function frame(i,f,n){
  function S(a,b){const x=sat((t-a)/(b-a));return x*x*(3-2*x)}
  const hold=(a,b,c,d)=>S(a,b)-S(c,d);
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
- const out={};
+ const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
+ const flight=i===3?sat((t-.235)/.32):0;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
-  raise=hold(.06,.247,.766,.949);
+  raise=hold(.071,.242,.754,.928);
   lean=-2.6*hold(.079,.267,.742,.947);
   shift=-3*hold(.055,.218,.776,.93);
   headAngle=-7.3*hold(.105,.28,.747,.939);
-  smile=hold(.159,.211,.477,.528);
-  beat=points([[0,0],[.12,0],[.25,1],[.363,0],[.478,1],[.597,0],[.704,.89],[.822,0]]);
+  smile=hold(.166,.226,.49,.568);
+  beat=points([[0,0],[.146,0],[.254,1],[.366,.03],[.474,.95],[.588,.09],[.692,.77],[.808,0]]);
   lower=2*hold(.008,.09,.11,.2);
  }else if(i===1){
   lean=points([[0,0],[.065,0],[.24,-3.8],[.36,-3.8],[.59,3.8],[.75,3.8],[.94,0]]);
   shift=lean*.9;
   headAngle=points([[0,0],[.074,0],[.245,-12.3],[.374,-12.3],[.613,12.3],[.757,12.3],[.955,0]]);
-  blink=hold(.46,.479,.49,.51);
+  blink=hold(.431,.45,.46,.488);
   const left=hold(.16,.24,.36,.449),right=hold(.548,.63,.75,.842),size=left+right;
   out.question={x:left>right?185:-185,y:140-7*size,scaleX:Math.max(.001,size),scaleY:Math.max(.001,size),rotation:left>right?12:-12,opacity:sat(size*5)};
  }else if(i===2){
   nod=hold(.147,.377,.58,.83);
-  shut=hold(.154,.218,.676,.743);lower=10*nod;
+  shut=hold(.135,.21,.661,.75);lower=10*nod;
  }else if(i===3){
-  const u=sat((t-.235)/.32);air=4*u*(1-u);
-  lower=points([[0,0],[.046,0],[.161,14],[.235,0],[.555,0],[.608,10],[.725,0],[1,0]]);
+  air=4*flight*(1-flight);
+  // Match the velocity of the airborne arc at push-off and contact.
+  const speed=4*57/.32;
+  const push=sat((t-.161)/.074),land=sat((t-.555)/.056);
+  lower=14*(S(.046,.161)-push**(speed*.074/14))
+       +11*(1-(1-land)**(speed*.056/11)-S(.611,.739));
   lean=1.85*air;headAngle=-3.3*air;
   nod=.17*hold(.08,.16,.17,.256)-.17*hold(.265,.356,.445,.531)+.20*hold(.535,.61,.632,.723);
-  smile=hold(.169,.225,.65,.716);
+  smile=hold(.175,.232,.663,.749);
  }else{
   headAngle=-8*hold(.174,.383,.637,.879);
-  smile=hold(.235,.295,.649,.71);
+  smile=hold(.268,.352,.61,.7);
   lean=-2*hold(.17,.41,.57,.81);
   shift=lean*.9;
   lower=2.5*hold(.01,.15,.19,.34)-3*hold(.285,.46,.605,.77);
@@ -201,45 +210,62 @@ function frame(i,f,n){
  out.torso={x:shift,rotation:lean};
  out.head={rotation:headAngle,y:-92+nod*20+breath};
  out.face={y:-68+nod*9};
- const closure=Math.max(smile,shut,blink);
+ // Let cheeks follow the eyes into a smile and settle just after it.
+ const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):0;
+ const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):0;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- bodyPose(out,lean,shift,lower,air);
+ bodyPose(out,lean,shift,lower,air,flight);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0;
   if(i===0&&d===1){
-   const follow=hold(.089,.257,.787,.966);
-   a+=(48+3*beat)*raise;
-   b+=-12*raise+follow*(28+41*beat);
-   slide=7*raise;lift=(1.8-1.2*beat)*raise;
+   // Swing from the shoulder; let the outer half follow by a few frames.
+   const lead=points([[0,0],[.12,0],[.225,1],[.337,0],[.448,.92],[.56,.1],[.67,.72],[.778,0]]);
+   const follow=hold(.106,.264,.748,.957);
+   a+=(49+6*lead)*raise-3*hold(.01,.062,.065,.139)+2*hold(.887,.933,.944,.985);
+   b+=-10*raise+follow*(25+40*beat);
+   slide=15*raise;lift=(1.6+2.2*lead)*raise;
   }else if(i===0){
-   const counter=hold(.095,.271,.73,.91);
-   a-=5*counter;b-=5*counter;
+   const counter=hold(.104,.291,.726,.925);
+   a-=(4+1.5*beat)*counter;b-=3.5*counter;
   }else if(i===1){
-   a+=d*lean*1.2;
+   const trail=hold(.111,.275,.39,.574)-hold(.478,.661,.779,.969);
+   a+=d*lean*.91;
+   b-=d*trail*3.6;
+   lift=Math.max(0,lean*d)*1.18;
   }else if(i===3){
    const lag=d===1?.012:0;
-   const up=hold(.15+lag,.346+lag,.609+lag,.859+lag);
-   const follow=hold(.175+lag,.367+lag,.588+lag,.827+lag);
-   a+=65*up-7*hold(.023,.14,.155,.246);
-   b+=-12*up+follow*58;
-   lift=7*up;slide=8*up;
+   const up=hold(.135+lag,.329+lag,.57+lag,.818+lag);
+   const follow=hold(.168+lag,.366+lag,.582+lag,.856+lag);
+   const settle=hold(.802,.856,.87,.966);
+   a+=64*up-8*hold(.028,.129,.135,.241)-3*settle;
+   b+=-10*up+follow*47+2*settle;
+   lift=5*up;slide=17*up;
   }else if(i===2){
-   const bow=hold(.036,.244,.674,.902);
-   a-=37*bow;b-=43*hold(.052,.26,.652,.883);lift=-2*bow;
+   const bow=hold(.026,.21,.69,.888);
+   a-=37*bow;b-=43*hold(.067,.237,.707,.914);
+   lift=-2*bow-2*hold(.205,.389,.561,.781);
   }else{
-   const gather=hold(.068,.304,.69,.911);
+   const lag=d===1?.019:0;
+   const gather=hold(.071+lag,.271+lag,.698+lag,.884+lag);
    a-=23.5*gather;
-   b-=79*hold(.083,.32,.672,.891);
-   lift=6*gather+2.5*hold(.316,.446,.555,.674);slide=.65*gather;
+   b-=79*hold(.104+lag,.308+lag,.674+lag,.917+lag);
+   lift=6*gather+3*hold(.319,.448,.544,.666);
+   slide=.65*gather;
   }
-  if(i===1)lift+=Math.max(0,lean*d)*1.6;
   arm(out,s,a,b,lift,slide);
-  out['Cheek'+s]={y:35-(i===3?9:6)*smile,x:d*(81-2*smile)};
-  const closing=closure>.79?1:0;
-  out['eye'+s]={scaleY:Math.max(.16,1-closure),opacity:1-closing};
-  out['cheerEye'+s]={opacity:i===3?closing:0};
-  out['smileEye'+s]={opacity:closing*(smile>.5&&i!==3?1:0)};
-  out['shut'+s]={opacity:closing*(smile>.5?0:1)};
+  out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
+  // Use the existing lids and smile paths. Narrow before the change
+  // of expression, then let the curved lid ease into its final height.
+  const closure=Math.max(smile,shut,blink);
+  const arc=closure>=.775?1:0;
+  const happy=i===0||i===3||i===4;
+  const curve=sat((closure-.765)/.235);
+  const squeeze=sat(closure/.765);
+  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
+  out['eye'+s]={scaleY:1-.846*squeeze,scaleX:1+.19*squeeze*squeeze,opacity:1-arc};
+  out['cheerEye'+s]={opacity:i===3?arc:0,scaleY:.48+.52*curve};
+  out['smileEye'+s]={opacity:happy&&i!==3?arc:0,scaleY:.55+.45*curve};
+  out['shut'+s]={opacity:happy?0:arc};
  });
  return out;
 }
@@ -251,7 +277,11 @@ for(const [i,[name,duration]] of clips.entries()){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
    const vertex=target.includes('#p');
    if(vertex&&property.endsWith('Rotation'))for(let j=1;j<keys.length;j++)keys[j].value-=360*Math.round((keys[j].value-keys[j-1].value)/360);
-   if(keys.every(k=>Math.abs(k.value-keys[0].value)<.0001))continue;
+   // Reset the pose when a different clip is started mid-gesture.
+   if(keys.every(k=>Math.abs(k.value-keys[0].value)<.0001)){
+    tracks.push({target,property,keyframes:[keys[0]]});
+    continue;
+   }
    const tolerance=vertex?(property.endsWith('Rotation')?.047:.018):.0001;
    const linear=[keys[0]];
    function fit(a,b){
