@@ -50,13 +50,23 @@ both((s,d)=>{
  path('boot'+s,foot,'M-28 -2Q0 1 28 -2L27 17C27 29 23 30 0 30C-23 30 -27 29 -27 17Z',deep);
 });
 path('Belly',trunk,'M-50 -81Q0 -85 50 -81C60 -44 72 -6 45 14C24 30 -24 30 -45 14C-72 -6 -60 -44 -50 -81Z','#bde4cf');
-path('Collar',trunk,'M-58 -91Q0 -97 58 -91L72 -63Q0 -57 -72 -63Z','#74b69d');
 both((s,d)=>{
  const side=group('armSide'+s,trunk,0,0,{scaleX:d});
  skin('arm'+s,side,body);
  const hoof=group('wrist'+s,side);
  path('palm'+s,hoof,'M-22.5 -2.8Q0 1 22.5 -2.8C23.5 16 14 27 -1 27C-17 27 -24 21 -22.5 -1Z',deep)
 });
+// Layer shallow crescents in head space so the contact shadow stays on the
+// underside of the chin through tilts and bows. Fade before the shoulders.
+for (const [depth,opacity] of [[8,.028],[6.5,.041],[5,.052],[3.5,.063],[2,.079]]) {
+ const y = 22 + depth;
+ const outline = `M-72 10C-50 ${y-3} -24 ${y} 0 ${y}C24 ${y} 50 ${y-3} 72 10L72 -5L-72 -5Z`;
+ path('chinShadow'+Math.round(depth*10),head,outline,null,{
+  opacity,
+  fill:{gradient:{type:'linear',start:{x:-70,y:0},end:{x:70,y:0},
+   stops:['#00245e4a','#b0245e4a','#ff245e4a','#b0245e4a','#00245e4a'].map(color=>({color}))}}
+ });
+}
 both((s,d)=>{
  const side=group('earSide'+s,head,0,0,{scaleX:d});
  path('hornEdge'+s,side,'M52 -179L84 -213C81 -226 53 -253 65 -259C81 -266 138 -228 149 -195C162 -158 134 -130 93 -136Z','#ffd49c');
@@ -146,8 +156,6 @@ function bodyPose(out,lean,shift,lower,air){
  arr.push([left[0][0]+30,-98,right[0][0]-30,-98,...right[0]]);
  draw(out,'silhouette',arr);
 }
-const collar=root.shapes.splice(root.shapes.findIndex(s=>s.id==='Collar'),1)[0];
-root.shapes.splice(root.shapes.findIndex(s=>s.id==='hornEdgeL'),0,collar);
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192]];
 const sat=n=>Math.min(1,Math.max(0,n));
 function frame(i,f,n){
