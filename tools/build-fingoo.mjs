@@ -95,11 +95,8 @@ both((s,d)=>oval('nose'+s,nose,d*16,-7,12.4,13,'#a06826'));
 // In the peek pose the same hooves pass in front of the cheeks.
 both((s,d)=>{
  const side=group('peekSide'+s,trunk,0,0,{scaleX:d,opacity:0});
- const pivot=group('elbow'+s,side);
- const forearm=group('sleeve'+s,pivot);
- path('forearm'+s,forearm,'M-22.5 0L-22.5 56L22.5 56L22.5 0Z',body);
- oval('elbowCap'+s,pivot,0,0,45,45,body);
- const wrist=group('nearHand'+s,pivot);
+ skin('forearm'+s,side,body);
+ const wrist=group('nearHand'+s,side);
  path('nearPalm'+s,wrist,hoofPath,deep);
 });
 const q=group('question',world,180,133,{opacity:0});
@@ -117,8 +114,8 @@ const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Two tangent arcs. When walking, the arm projects shorter at the
 // extremes of the swing and the far hand is slightly smaller.
-function arm(out,s,angle,bend,lift,retract,depth=0,fold=0){
- const start=angle*rad,sweep=bend*rad,L=63-34*fold-(depth>0?11:15)*depth*depth,r=22.5*(1+.053*depth);
+function arm(out,s,angle,bend,lift,retract,depth=0,gesture){
+ const start=angle*rad,sweep=bend*rad,L=63-(depth>0?11:15)*depth*depth,r=22.5*(1+.053*depth);
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
   const mid=start+sweep*t/2;
@@ -147,21 +144,82 @@ function arm(out,s,angle,bend,lift,retract,depth=0,fold=0){
  const cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
  const contour=[top,topOuter,edge(.5,1,r),
   [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap];
- draw(out,'arm'+s,contour);
+ const pose=gesture && bentArm(contour,end,-endAngle,gesture);
+ draw(out,'arm'+s,pose?.outline??contour);
  draw(out,'armback'+s,contour);
  const behind=depth<-.035;
  out['armSide'+s]={opacity:behind?0:1};
  out['armSideback'+s]={opacity:behind?1:0};
  out['wristback'+s]=out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg,scaleX:r/22.5,scaleY:r/22.5};
- out['wrist'+s].opacity=fold>0?0:1;
- out['peekSide'+s]={opacity:fold>0?1:0};
- {
-  const len=fold*56;
-  out['elbow'+s]={x:end[0],y:end[1],rotation:(1-fold)*(-endAngle*deg)+fold*158};
-  out['sleeve'+s]={scaleY:Math.max(.001,fold)};
-  out['nearHand'+s]={y:len};
+ if(pose)out['wrist'+s]={...pose.hand};
+ out['wrist'+s].opacity=pose?.front?0:1;
+ out['peekSide'+s]={opacity:pose?.front?1:0};
+ if(gesture?.peekPose){
+  draw(out,'forearm'+s,pose.forearm);
+  out['nearHand'+s]=pose.hand;
  }
 }
+// Fit each sleeve to the same moving wrist as its hoof. The shoulder
+// stays tucked under the jaw; the elbow follows the hands a little later.
+function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0,d}){
+ const mix=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*t);
+ const h=d===1?turn*(1-.61*peek):turn;
+ const tilt=d===-1?peek:0;
+ // One curved path all the way past the chin, including the partial
+ // release for the sideways glance. This keeps the wrist velocity continuous.
+ const u=.38*ready+.62*h;
+ const wrist=peekPose
+  ?mix(end,[49-4*d+(d*8+7)*u-7*tilt,-50-(72-4*d)*u-14*tilt],u)
+  :mix(end,[63-36.7*contact,-33-3*contact-3.5*Math.sin(Math.PI*contact)],ready);
+ const a=peekPose?angle+(155*rad-angle)*u*(1.485-.485*u)
+                 :angle+((68+32*contact)*rad-angle)*ready;
+ const hand={x:wrist[0],y:wrist[1],rotation:a*deg,scaleX:1,scaleY:1};
+ const axis=tan(-a),normal=norm(-a);
+ const plus=add(wrist,normal,22.5),minus=add(wrist,normal,-22.5);
+ const seam=[...add(wrist,normal,7.5),...add(wrist,normal,-7.5),...minus];
+ const elbow=peekPose?[102-4*h-6*tilt,-42-21*h-5*tilt]:[98-12*follow-2*contact,-43-9*follow];
+ const [ex,ey]=elbow;
+ const shoulder=[52,-96];
+ const outer=[76,-87,ex,ey-20,...elbow];
+ const cap=[42,-83,47,-92,...shoulder];
+ const root=mix(rest[1],outer,ready);
+ const radius=17+10*contact;
+ const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ const side=[...mix(rest[2].slice(0,2),[ex,ey+radius],ready),
+  ...add(plus,axis,-(distance(rest[2].slice(2),rest[2].slice(4))*(1-ready)+ready*(13+12*contact))),...plus];
+ // Ease into the inside shoulder with a continuous tangent at the elbow.
+ const innerRoot=[40-5*contact,-73];
+ const middle=mix(rest[4].slice(4),innerRoot,ready);
+ const dir=mix(tan(24.5*rad),[.12-.4*contact,1],ready);
+ const innerLead=distance(rest[4],rest[3].slice(4))*(1-ready)+ready*(5-2*contact);
+ const inside=[...add(minus,axis,-innerLead),
+  ...add(middle,dir,distance(rest[4].slice(2),rest[4].slice(4))*(1-ready)+ready*8),...middle];
+ const rise=mix(rest[5],[...add(innerRoot,dir,-3),42,-78,43,-80],ready);
+ const outline=ready===0?rest:[shoulder,root,side,seam,inside,rise,mix(rest[6],cap,ready)];
+ if(!peekPose)return {outline,hand};
+ // The upper arm remains behind the cheek as the forearm folds towards
+ // the eyes. Both contours share the outermost point of the elbow.
+ const arc=(54+42*h+20*Math.sin(Math.PI*h))*rad,v=tan(-arc);
+ const bendPoint=[ex-24*(1-Math.cos(arc)),ey+24*Math.sin(arc)];
+ const k=24*4/3*Math.tan(arc/4);
+ const back=add(minus,axis,-(7+12*h));
+ const turnEdge=[ex,ey+k,...add(bendPoint,v,-k),...bendPoint];
+ const reach=distance(bendPoint,plus)/3;
+ const forearm=[elbow,turnEdge,
+  [...add(bendPoint,v,reach),...add(plus,axis,-reach),...plus],seam,
+  [...back,ex,ey-33,...elbow]];
+ if(ready===1){
+  // Roll the hidden contour into the elbow only after the wrist
+  // has crossed in front, avoiding a pop between sampled poses.
+  const fold=sat(h/.22);
+  const blend=fold*fold*(3-2*fold);
+  outline[2]=mix(side,turnEdge,blend);
+  outline[3]=mix(seam,[...add(bendPoint,v,12),ex-42,ey+20,ex-52,ey+5],blend);
+  outline[4]=mix(inside,[ex-57,ey-2,40,-65,40,-73],blend);
+ }
+ return {outline,hand,forearm,front:ready===1};
+}
+
 // One continuous silhouette from the shoulders to both hooves.
 function bodyPose(out,lean,shift,lower,air,flight,walk){
  const sides=[];
@@ -325,7 +383,7 @@ function frame(i,f,n){
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:walk;
  bodyPose(out,lean,shift,lower,air,flight,leg);
  both((s,d)=>{
-  let a=29,b=-9,lift=0,slide=0,fold=0;
+  let a=29,b=-9,lift=0,slide=0,gesture;
   if(i===0&&d===1){
    // Swing from the shoulder; let the outer half follow by a few frames.
    const lead=points([[0,0],[.12,0],[.225,1],[.337,0],[.448,.92],[.56,.1],[.67,.72],[.778,0]]);
@@ -373,17 +431,16 @@ function frame(i,f,n){
    lift=armPhase*(3.5*armPhase-1);
    slide=armPhase*(1.5-6.5*armPhase)+3*(1-armPhase*armPhase);
   }else if(i===8){
-   a-=11*raise+12.5*clap;
-   b-=47*raise+32*clap;
-   lift=5*raise+2*clap;
-   slide=-.35*clap;
+   const delay=d===1?.009:0;
+   const ready=hold(.012+delay,.196+delay,.768+delay,.965+delay);
+   const follow=hold(.21,.292,.313,.409)+hold(.409,.478,.499,.59)+hold(.59,.658,.684,.789);
+   gesture={ready,contact:clap,follow};
   }else if(i===9){
-   const lag=d===1?.017:0;
-   fold=hold(.074+lag,.278+lag,.73+lag,.94+lag)-(d===1?.32*peek:0);
-   a-=13*fold;b-=7*fold;
-   slide=4*fold;
-   lift=32*fold;
-   if(d===-1){lift+=15*peek;slide-=7*peek;}
+   const lag=d===1?.014:0;
+   const reach=hold(.061+lag,.298+lag,.715+lag,.946+lag);
+   const ready=Math.min(1,reach/.38);
+   const turn=sat((reach-.38)/.62);
+   gesture={ready,turn,peekPose:true,peek,d};
   }else if(i===10){
    const lag=d===1?.026:0;
    const up=hold(.112+lag,.324+lag,.71+lag,.918+lag);
@@ -396,7 +453,7 @@ function frame(i,f,n){
    b+=12*raise-8*d*wobble;
    slide=12*raise;lift=-5*raise;
   }
-  arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0,fold);
+  arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0,gesture);
   out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
   // Use the existing lids and smile paths. Narrow before the change
   // of expression, then let the curved lid ease into its final height.
@@ -419,7 +476,7 @@ for(const [i,[name,duration]] of clips.entries()){
  for(const [target,fields] of Object.entries(frames[0])){
   // The rear arm layer is only used in the walking cycle.
   if(i!==7 && /^(armback|wristback)/.test(target))continue;
-  if(i!==9 && /^(elbow|sleeve|nearHand)/.test(target))continue;
+  if(i!==9 && /^(forearm|nearHand)/.test(target))continue;
   for(const property of Object.keys(fields)){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
    if(/^(armSide|wrist|peekSide)/.test(target)&&property==='opacity'){
