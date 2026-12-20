@@ -36,20 +36,20 @@ function path(id,parent,data,color,props={}){
 }
 const oval=(id,parent,x,y,w,h,color,props={})=>root.shapes.push({id,parent,x,y,width:w,height:h,type:'ellipse',fill:{color},...props});
 const line=(id,parent,str,color,thickness)=>path(id,parent,str,null,{closed:false,stroke:{color,thickness,cap:'round',join:'round'}});
-const body='#90c7ac',mint='#a6d6be',deep='#2f6954',eye='#194536',peach='#ffb0a4';
+const body='#6ecbad',mint='#7fd9b6',deep='#196455',eye='#103833',peach='#ff998e';
 const world=group('stage',undefined,306,0);
 oval('shadow',world,0,525,274,48,'#305544',{opacity:.13});
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
 const parts={};
 const skin=(id,parent,color)=>parts[id]=path(id,parent,null,color);
 skin('silhouette',base,body);
-parts.silhouette.fill={gradient:{type:'linear',start:{x:0,y:-16},end:{x:0,y:37},stops:[{position:0,color:body},{position:.51,color:'#98cdb3'},{position:1,color:'#a5d6bd'}]}};
+parts.silhouette.fill={gradient:{type:'linear',start:{x:0,y:-16},end:{x:0,y:37},stops:[{position:0,color:body},{position:.51,color:'#76d0b0'},{position:1,color:'#85d9b6'}]}};
 
 both((s,d)=>{
  const foot=group('foot'+s,base,d*35,42,{scaleX:d});
  path('boot'+s,foot,'M-28 -2Q0 1 28 -2L27 17C27 29 23 30 0 30C-23 30 -27 29 -27 17Z',deep);
 });
-path('Belly',trunk,'M-50 -81Q0 -85 50 -81C60 -44 72 -6 45 14C24 30 -24 30 -45 14C-72 -6 -60 -44 -50 -81Z','#bde4cf');
+path('Belly',trunk,'M-50 -81Q0 -85 50 -81C60 -44 72 -6 45 14C24 30 -24 30 -45 14C-72 -6 -60 -44 -50 -81Z','#c3f1d8');
 both((s,d)=>{
  const side=group('armSide'+s,trunk,0,0,{scaleX:d});
  skin('arm'+s,side,body);
@@ -67,26 +67,40 @@ for (const [depth,opacity] of [[8,.028],[6.5,.041],[5,.052],[3.5,.063],[2,.079]]
    stops:['#00245e4a','#b0245e4a','#ff245e4a','#b0245e4a','#00245e4a'].map(color=>({color}))}}
  });
 }
+const honey='#ffb74e',cream='#ffedbb',turf='#27aa83';
 both((s,d)=>{
  const side=group('earSide'+s,head,0,0,{scaleX:d});
- path('hornEdge'+s,side,'M52 -179L84 -213C81 -226 53 -253 65 -259C81 -266 138 -228 149 -195C162 -158 134 -130 93 -136Z','#ffd49c');
- path('horn'+s,side,'M71 -258C89 -261 140 -220 144 -194C151 -158 113 -146 93 -154L69 -175L86 -210C90 -220 62 -251 71 -258Z','#fcebd2');
- path('ear'+s,side,'M85 -146Q126 -136 187 -98C190 -65 130 -28 104 -74Z','#86bea6');
- path('earPink'+s,side,'M110 -108Q144 -87 187 -98C193 -70 132 -31 110 -74Z',peach)
+ // Short butter-coloured horns curve up and in, with a warm underside.
+ path('hornEdge'+s,side,'M65 -166C89 -181 108 -197 101 -233C99 -247 108 -251 120 -242C154 -217 160 -161 127 -143C108 -132 91 -136 65 -166Z',honey);
+ path('horn'+s,side,'M72 -169C96 -189 107 -202 101 -233C99 -247 108 -251 120 -242C136 -228 142 -202 132 -182C122 -164 102 -155 81 -151Z',cream);
+ const ear=group('ear'+s,side,108,-123);
+ path('pinna'+s,ear,'M-9 0C24 -20 48 4 81 8C92 9 88 24 77 36C54 61 22 60 -9 30Z','#49b997');
+ path('earPink'+s,ear,'M7 21C29 10 54 27 79 18C70 39 39 58 9 35Z',peach);
 });
-path('HeadShade',head,'M-131 -54C-131 -146 -91 -196 0 -196C91 -196 131 -146 131 -54C137 -2 87 22 0 22C-87 22 -137 -2 -131 -54Z','#90c7af');
-path('Head',head,'M-113 -121C-96 -171 -54 -196 0 -196C83 -196 117 -150 120 -98L121 -53C124 -1 70 20 0 20C-69 20 -108 2 -108 -48Q-108 -110 -113 -121Z',mint);
+const wash=(a,b,y1,y2)=>({fill:{gradient:{type:'linear',start:{x:0,y:y1},end:{x:0,y:y2},stops:[{color:a},{color:b}]}}});
+path('HeadShade',head,'M-139 -61C-139 -155 -107 -202 0 -202C107 -202 139 -155 139 -61C139 -1 102 22 0 22C-102 22 -139 -1 -139 -61Z','#5cc4a1');
+path('Head',head,'M-136 -64C-136 -155 -106 -202 0 -202C102 -202 133 -154 133 -64C133 -7 95 16 0 16C-100 16 -136 -7 -136 -64Z',null,wash('#93e7c5',mint,-200,-45));
+// A curled cowlick with a single folded tip. The root stays embedded in the crown.
+const tuft=group('tuft',head,0,-191);
+path('lock',tuft,'M-52 14C-64 -7 -37 -39 -10 -44C1 -46 6 -40 0 -34Q-8 -25 -10 -18C19 -34 55 -18 55 12C55 39 30 56 5 51C-18 47 -25 20 -8 8C1 1 14 5 13 11C13 15 4 18 8 25C12 33 29 26 27 12C24 -7 2 -7 -19 11Q-43 31 -52 14Z',turf);
+path('fold',tuft,'M-42 1C-40 -14 -23 -29 -13 -31C-26 -20 -23 -7 -36 2Q-42 6 -42 1Z','#76e1ae');
+oval('spot',head,-94,-129,22,14,'#c8f9d7',{rotation:-45});
+oval('speck',head,-74,-118,10,10,'#c8f9d7');
 both((s,d)=>{
- oval('Cheek'+s,face,d*81,35,29.4,23,peach);
- const at=group('eyeAnchor'+s,face,d*50,0,{scaleX:d});
- path('eye'+s,at,'M-10.4 -13C-10.4 -26.8 10.4 -26.8 10.4 -13L10.4 13C10.4 26.8 -10.4 26.8 -10.4 13Z',eye);
- path('cheerEye'+s,at,'M-16 4C-15 -6 -8 -13 0 -13C8 -13 15 -6 16 4C17 10 11 12 9 6C5 -7 -5 -7 -9 6C-11 12 -17 10 -16 4Z',eye,{opacity:0});
- path('smileEye'+s,at,'M-15 4C-13 -12 10 -13 15 3C16 8 12 10 9 6C2 -2 -4 -1 -10 6C-13 10 -16 8 -15 4Z',eye,{opacity:0});
- line('shut'+s,at,'M-11 0Q0 7 11 1',eye,6);
+ const cheek=group('Cheek'+s,face,d*93,22,{scaleX:d});
+ oval('flush'+s,cheek,0,0,36,22,peach);
+ const at=group('eyeAnchor'+s,face,d*62,-6);
+ const pupil=group('eye'+s,at);
+ path('iris'+s,pupil,'M-14 -3C-14 -23 14 -23 14 -3L14 3C14 23 -14 23 -14 3Z',eye);
+ oval('glint'+s,pupil,-4,-7,7.5,7.5,'#ffffff');
+ line('cheerEye'+s,at,'M-14 3C-9 -13 9 -13 14 3',eye,9);
+ line('smileEye'+s,at,'M-13 2C-8 -9 7 -9 13 2',eye,8.5);
+ line('shut'+s,at,'M-11 -1Q0 7 11 -1',eye,7);
 });
-const nose=group('muzzle',face,0,40);
-path('Muzzle',nose,'M-52 4C-52 -16 -32 -34 0 -34C29 -34 52 -17 52 4Q52 34 23 34L-23 34Q-52 34 -52 4Z','#fcefd9');
-both((s,d)=>oval('nose'+s,nose,d*16,-7,12.4,13,'#a06826'));
+const nose=group('muzzle',face,0,38);
+path('Muzzle',nose,'M-53 1C-53 -22 -36 -34 -15 -32Q0 -30 15 -32C36 -34 53 -22 53 1C53 25 37 33 0 33C-37 33 -53 25 -53 1Z','#fff3d7');
+both((s,d)=>oval('nose'+s,nose,d*17,-9,11.5,14,'#885129',{rotation:d*-24}));
+line('grin',nose,'M-10 10Q0 19 10 10','#774932',4.8);
 const q=group('question',world,180,133,{opacity:0});
 line('mark',q,'M-16 -7C-17 -33 20 -32 18 -10C17 4 2 1 2 16','#ecac35',10);oval('dot',q,2,32,11,11,'#ecac35');
 function draw(out,id,segments){
@@ -100,9 +114,10 @@ function draw(out,id,segments){
 }
 const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
-// Equal-length centreline, two tangent arcs sharing a 45px cross-section.
+// The foreshortened arm comes into view as the shoulder opens.
+// The two tangent arcs share a 45px cross-section throughout the lift.
 function arm(out,s,angle,bend,lift,retract){
- const start=angle*rad,sweep=bend*rad,L=63,r=22.5;
+ const start=angle*rad,sweep=bend*rad,L=63+11*sat(retract/19),r=22.5;
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
   const mid=start+sweep*t/2;
@@ -163,14 +178,14 @@ function frame(i,f,n){
  function S(a,b){const x=sat((t-a)/(b-a));return x*x*(3-2*x)}
  const hold=(a,b,c,d)=>S(a,b)-S(c,d);
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
- const out={};
+ const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
   raise=hold(.06,.247,.766,.949);
   lean=-2.6*hold(.079,.267,.742,.947);
   shift=-3*hold(.055,.218,.776,.93);
   headAngle=-7.3*hold(.105,.28,.747,.939);
-  smile=hold(.159,.211,.477,.528);
+  smile=hold(.166,.222,.371,.434);
   beat=points([[0,0],[.12,0],[.25,1],[.363,0],[.478,1],[.597,0],[.704,.89],[.822,0]]);
   lower=2*hold(.008,.09,.11,.2);
  }else if(i===1){
@@ -200,17 +215,23 @@ function frame(i,f,n){
  out.pelvis={y:447-57*air+lower};
  out.torso={x:shift,rotation:lean};
  out.head={rotation:headAngle,y:-92+nod*20+breath};
- out.face={y:-68+nod*9};
- const closure=Math.max(smile,shut,blink);
+ // Ears perk just after the gaze changes, then come to rest.
+ const look=i===1?points([[0,0],[.04,0],[.14,1],[.34,1],[.52,-1],[.74,-1],[.9,0]]):0;
+ const perk=i===0?hold(.09,.20,.62,.86):i===4?hold(.20,.37,.6,.78):0;
+ const bob=i===3?points([[0,0],[.16,5],[.29,-9],[.42,4],[.59,-7],[.69,3],[.8,0]]):i===0?beat*4:0;
+ out.face={x:3.6*look,y:-78+nod*11-2*perk};
+ out.tuft={rotation:-.35*headAngle+1.5*bob+5*nod};
+ out.muzzle={y:38-2*smile,scaleX:1+.035*smile};
+ out.grin={scaleX:1+.28*smile,scaleY:1+.08*smile};
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
  bodyPose(out,lean,shift,lower,air);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0;
   if(i===0&&d===1){
    const follow=hold(.089,.257,.787,.966);
-   a+=(48+3*beat)*raise;
-   b+=-12*raise+follow*(28+41*beat);
-   slide=7*raise;lift=(1.8-1.2*beat)*raise;
+   a+=(49+6*beat)*raise;
+   b+=-12*raise+follow*(30+47*beat);
+   slide=21*raise;lift=(2+2*beat)*raise;
   }else if(i===0){
    const counter=hold(.095,.271,.73,.91);
    a-=5*counter;b-=5*counter;
@@ -220,22 +241,26 @@ function frame(i,f,n){
    const lag=d===1?.012:0;
    const up=hold(.15+lag,.346+lag,.609+lag,.859+lag);
    const follow=hold(.175+lag,.367+lag,.588+lag,.827+lag);
-   a+=65*up-7*hold(.023,.14,.155,.246);
-   b+=-12*up+follow*58;
-   lift=7*up;slide=8*up;
+   a+=66*up-7*hold(.023,.14,.155,.246);
+   b+=-12*up+follow*60;
+   lift=7*up;slide=25*up;
   }else if(i===2){
    const bow=hold(.036,.244,.674,.902);
    a-=37*bow;b-=43*hold(.052,.26,.652,.883);lift=-2*bow;
   }else{
    const gather=hold(.068,.304,.69,.911);
    a-=23.5*gather;
-   b-=79*hold(.083,.32,.672,.891);
+   b-=78*hold(.083,.32,.672,.891);
    lift=6*gather+2.5*hold(.316,.446,.555,.674);slide=.65*gather;
   }
   if(i===1)lift+=Math.max(0,lean*d)*1.6;
   arm(out,s,a,b,lift,slide);
-  out['Cheek'+s]={y:35-(i===3?9:6)*smile,x:d*(81-2*smile)};
-  const closing=closure>.79?1:0;
+  out['ear'+s]={rotation:9*nod-9*perk-7*air+bob-10*look*d};
+  out['Cheek'+s]={y:22-5*smile,x:d*(93-2*smile),scaleY:1+.09*smile};
+  out['eyeAnchor'+s]={x:d*62+2*look,y:-6-2.5*Math.abs(look)};
+  // A short wink on the waving side, while the other eye stays on the viewer.
+  const closure=i===0&&d===-1?.1*smile:Math.max(smile,shut,blink);
+  const closing=sat((closure-.57)/.23);
   out['eye'+s]={scaleY:Math.max(.16,1-closure),opacity:1-closing};
   out['cheerEye'+s]={opacity:i===3?closing:0};
   out['smileEye'+s]={opacity:closing*(smile>.5&&i!==3?1:0)};
@@ -251,8 +276,12 @@ for(const [i,[name,duration]] of clips.entries()){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
    const vertex=target.includes('#p');
    if(vertex&&property.endsWith('Rotation'))for(let j=1;j<keys.length;j++)keys[j].value-=360*Math.round((keys[j].value-keys[j-1].value)/360);
-   if(keys.every(k=>Math.abs(k.value-keys[0].value)<.0001))continue;
-   const tolerance=vertex?(property.endsWith('Rotation')?.047:.018):.0001;
+   // Reset even constant tracks when an app switches clips on a shared artboard.
+   if(keys.every(k=>Math.abs(k.value-keys[0].value)<.0001)){
+    tracks.push({target,property,keyframes:[keys[0]]});
+    continue;
+   }
+   const tolerance=vertex?(property.endsWith('Rotation')?.07:.028):.0001;
    const linear=[keys[0]];
    function fit(a,b){
     let max=tolerance,split;
