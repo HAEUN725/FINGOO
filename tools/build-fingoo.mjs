@@ -92,6 +92,16 @@ both((s,d)=>{
 const nose=group('muzzle',face,0,40);
 path('Muzzle',nose,'M-52 4C-52 -16 -32 -34 0 -34C29 -34 52 -17 52 4Q52 34 23 34L-23 34Q-52 34 -52 4Z','#fcefd9');
 both((s,d)=>oval('nose'+s,nose,d*16,-7,12.4,13,'#a06826'));
+// In the peek pose the same hooves pass in front of the cheeks.
+both((s,d)=>{
+ const side=group('peekSide'+s,trunk,0,0,{scaleX:d,opacity:0});
+ const pivot=group('elbow'+s,side);
+ const forearm=group('sleeve'+s,pivot);
+ path('forearm'+s,forearm,'M-22.5 0L-22.5 56L22.5 56L22.5 0Z',body);
+ oval('elbowCap'+s,pivot,0,0,45,45,body);
+ const wrist=group('nearHand'+s,pivot);
+ path('nearPalm'+s,wrist,hoofPath,deep);
+});
 const q=group('question',world,180,133,{opacity:0});
 line('mark',q,'M-16 -7C-17 -33 20 -32 18 -10C17 4 2 1 2 16','#ecac35',10);oval('dot',q,2,32,11,11,'#ecac35');
 function draw(out,id,segments){
@@ -107,8 +117,8 @@ const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Two tangent arcs. When walking, the arm projects shorter at the
 // extremes of the swing and the far hand is slightly smaller.
-function arm(out,s,angle,bend,lift,retract,depth=0){
- const start=angle*rad,sweep=bend*rad,L=63-(depth>0?11:15)*depth*depth,r=22.5*(1+.053*depth);
+function arm(out,s,angle,bend,lift,retract,depth=0,fold=0){
+ const start=angle*rad,sweep=bend*rad,L=63-34*fold-(depth>0?11:15)*depth*depth,r=22.5*(1+.053*depth);
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
   const mid=start+sweep*t/2;
@@ -143,6 +153,14 @@ function arm(out,s,angle,bend,lift,retract,depth=0){
  out['armSide'+s]={opacity:behind?0:1};
  out['armSideback'+s]={opacity:behind?1:0};
  out['wristback'+s]=out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg,scaleX:r/22.5,scaleY:r/22.5};
+ out['wrist'+s].opacity=fold>0?0:1;
+ out['peekSide'+s]={opacity:fold>0?1:0};
+ {
+  const len=fold*56;
+  out['elbow'+s]={x:end[0],y:end[1],rotation:(1-fold)*(-endAngle*deg)+fold*158};
+  out['sleeve'+s]={scaleY:Math.max(.001,fold)};
+  out['nearHand'+s]={y:len};
+ }
 }
 // One continuous silhouette from the shoulders to both hooves.
 function bodyPose(out,lean,shift,lower,air,flight,walk){
@@ -178,7 +196,8 @@ function bodyPose(out,lean,shift,lower,air,flight,walk){
  draw(out,'silhouette',arr);
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
-             ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144]];
+             ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144],
+             ['박수 치기',156],['얼굴 가리기',204],['기지개',240],['한 발 서기',210]];
 const sat=n=>Math.min(1,Math.max(0,n));
 function frame(i,f,n){
  const t=f/n;
@@ -187,6 +206,7 @@ function frame(i,f,n){
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
  const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
  const flight=i===3?sat((t-.235)/.32):0;
+ let clap=0,cover=0,peek=0,stretch=0,balance=0,wobble=0;
  let turn=0,look=0,walk=null;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
@@ -259,6 +279,39 @@ function frame(i,f,n){
   lower=3.65*(Math.cos(2*theta-.46)-1);
   nod=.048*Math.sin(2*theta-.76);
   blink=hold(.45,.475,.49,.524);
+ }else if(i===8){
+  // Three distinct contacts, each with a short hold and a softer rebound.
+  raise=hold(.016,.202,.754,.953);
+  clap=hold(.19,.273,.301,.389)+hold(.389,.462,.487,.57)+hold(.57,.639,.671,.768);
+  lower=3.2*clap-2*raise;
+  nod=.12*clap-.09*raise;
+  smile=hold(.162,.23,.683,.79);
+ }else if(i===9){
+  cover=hold(.074,.278,.73,.94);
+  peek=hold(.417,.526,.614,.71);
+  nod=.83*cover-.33*peek;
+  lower=6*cover-3*peek;
+  headAngle=4*cover+4*peek;
+  shut=hold(.142,.23,.762,.84);
+  look=-peek;
+ }else if(i===10){
+  // Compress, extend with feet planted, then reach to either side.
+  stretch=hold(.13,.345,.702,.899);
+  const bend=hold(.31,.431,.478,.592)-hold(.537,.648,.694,.792);
+  lower=7*hold(.018,.113,.145,.262)-8*stretch+3*hold(.788,.896,.898,.99);
+  lean=5*bend;shift=3*bend;headAngle=7*bend;
+  nod=.23*hold(.019,.115,.145,.246)-.32*stretch;
+  shut=hold(.061,.143,.75,.853);
+ }else if(i===11){
+  raise=hold(.069,.268,.774,.948);
+  balance=hold(.166,.339,.705,.839);
+  wobble=points([[0,0],[.237,0],[.365,-1],[.476,.94],[.588,-.59],[.687,.21],[.813,0]]);
+  shift=-12*raise+2*wobble;
+  lean=-5.5*raise+2.1*wobble;
+  headAngle=3*balance-6*wobble;
+  lower=3*hold(.014,.122,.13,.226)-3*balance+4*hold(.768,.865,.875,.964);
+  blink=hold(.427,.452,.463,.498);
+  look=balance;
  }
  const breath=(1-Math.cos(2*Math.PI*t))*.65*(1-air);
  out.pelvis={y:447-57*air+lower};
@@ -266,12 +319,13 @@ function frame(i,f,n){
  out.head={rotation:headAngle,x:-6*turn,y:-92+nod*20+breath};
  out.face={x:-22*turn,scaleX:1-.055*Math.abs(turn),y:-68+nod*9};
  // Let cheeks follow the eyes into a smile and settle just after it.
- const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):0;
+ const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):i===8?smile:i===9?cover:0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- bodyPose(out,lean,shift,lower,air,flight,walk);
+ const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:walk;
+ bodyPose(out,lean,shift,lower,air,flight,leg);
  both((s,d)=>{
-  let a=29,b=-9,lift=0,slide=0;
+  let a=29,b=-9,lift=0,slide=0,fold=0;
   if(i===0&&d===1){
    // Swing from the shoulder; let the outer half follow by a few frames.
    const lead=points([[0,0],[.12,0],[.225,1],[.337,0],[.448,.92],[.56,.1],[.67,.72],[.778,0]]);
@@ -318,14 +372,37 @@ function frame(i,f,n){
    b-=handPhase*(14.5*handPhase+25);
    lift=armPhase*(3.5*armPhase-1);
    slide=armPhase*(1.5-6.5*armPhase)+3*(1-armPhase*armPhase);
+  }else if(i===8){
+   a-=11*raise+12.5*clap;
+   b-=47*raise+32*clap;
+   lift=5*raise+2*clap;
+   slide=-.35*clap;
+  }else if(i===9){
+   const lag=d===1?.017:0;
+   fold=hold(.074+lag,.278+lag,.73+lag,.94+lag)-(d===1?.32*peek:0);
+   a-=13*fold;b-=7*fold;
+   slide=4*fold;
+   lift=32*fold;
+   if(d===-1){lift+=15*peek;slide-=7*peek;}
+  }else if(i===10){
+   const lag=d===1?.026:0;
+   const up=hold(.112+lag,.324+lag,.71+lag,.918+lag);
+   const reach=hold(.167+lag,.37+lag,.698+lag,.866+lag);
+   a+=67*up-6*hold(.009,.087,.12,.22);
+   b+=38*reach;
+   slide=21*up;lift=(7-1.4*d*lean)*up;
+  }else if(i===11){
+   a+=53*raise-14*d*wobble;
+   b+=12*raise-8*d*wobble;
+   slide=12*raise;lift=-5*raise;
   }
-  arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0);
+  arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0,fold);
   out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
   // Use the existing lids and smile paths. Narrow before the change
   // of expression, then let the curved lid ease into its final height.
-  const closure=Math.max(smile,shut,blink);
+  const closure=Math.max(smile,i===9&&d===1?shut*(1-peek):shut,blink);
   const arc=closure>=.775?1:0;
-  const happy=i===0||i===3||i===4;
+  const happy=i===0||i===3||i===4||i===8;
   const curve=sat((closure-.765)/.235);
   const squeeze=sat(closure/.765);
   out['eyeAnchor'+s]={x:d*50+2.4*glance,y:-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
@@ -342,9 +419,10 @@ for(const [i,[name,duration]] of clips.entries()){
  for(const [target,fields] of Object.entries(frames[0])){
   // The rear arm layer is only used in the walking cycle.
   if(i!==7 && /^(armback|wristback)/.test(target))continue;
+  if(i!==9 && /^(elbow|sleeve|nearHand)/.test(target))continue;
   for(const property of Object.keys(fields)){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
-   if(target.startsWith('armSide')&&property==='opacity'){
+   if(/^(armSide|wrist|peekSide)/.test(target)&&property==='opacity'){
     // A held key prevents semi-transparent hands on subframes.
     keys=keys.filter((k,j)=>!j||keys[j-1].value!==k.value);
     tracks.push({target,property,keyframes:keys.map(k=>({...k,easing:'hold'}))});
