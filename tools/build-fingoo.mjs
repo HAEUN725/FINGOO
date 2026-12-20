@@ -1,7 +1,7 @@
 // Node 20+, run from the checkout root
 // npm install --no-save --ignore-scripts rive-mcp-server@0.13.1
 // node tools/build-fingoo.mjs
-// The same five native timelines drive both the player and its thumbnails.
+// The same native timelines drive both the player and its thumbnails.
 import {createRiv} from 'rive-mcp-server/dist/rivWriter.js';
 import fs from 'node:fs';
 const root={artboard:{name:'FINGOO',width:612,height:630},groups:[],shapes:[],animations:[]};
@@ -79,7 +79,9 @@ path('Head',head,'M-113 -121C-96 -171 -54 -196 0 -196C83 -196 117 -150 120 -98L1
 both((s,d)=>{
  oval('Cheek'+s,face,d*81,35,29.4,23,peach);
  const at=group('eyeAnchor'+s,face,d*50,0,{scaleX:d});
- skin('eye'+s,at,eye);
+ path('eye'+s,at,'M-10.4 -13C-10.4 -26.8 10.4 -26.8 10.4 -13L10.4 13C10.4 26.8 -10.4 26.8 -10.4 13Z',eye);
+ path('cheerEye'+s,at,'M-16 4C-15 -6 -8 -13 0 -13C8 -13 15 -6 16 4C17 10 11 12 9 6C5 -7 -5 -7 -9 6C-11 12 -17 10 -16 4Z',eye,{opacity:0});
+ path('smileEye'+s,at,'M-15 4C-13 -12 10 -13 15 3C16 8 12 10 9 6C2 -2 -4 -1 -10 6C-13 10 -16 8 -15 4Z',eye,{opacity:0});
  line('shut'+s,at,'M-11 0Q0 7 11 1',eye,6);
 });
 const nose=group('muzzle',face,0,40);
@@ -99,7 +101,7 @@ function draw(out,id,segments){
 const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Equal-length centreline, two tangent arcs sharing a 45px cross-section.
-function arm(out,s,angle,bend,lift,retract,flank){
+function arm(out,s,angle,bend,lift,retract){
  const start=angle*rad,sweep=bend*rad,L=63,r=22.5;
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
@@ -122,51 +124,32 @@ function arm(out,s,angle,bend,lift,retract,flank){
  const back=edge(.5,0,-r);
  const target=at(.5,r);
  const rootGuide=add(target,tan(start+sweep*.5),-19);
- let topOuter=[75+7*blend,-86-6*blend,...rootGuide,...target];
+ const topOuter=[75+7*blend,-86-6*blend,...rootGuide,...target];
  const inside=[root[0]+(66-root[0])*blend,root[1]+(-36-root[1])*blend];
  const handle=at(.18,-r);
- let inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
- let cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
- if(flank){
-  // Continue the inner arm into the moving torso side along its own tangent.
-  const p=sat((angle-34)/26),w=p*p*(3-2*p);
-  const mix=(from,to)=>from.map((x,j)=>x+(to[j]-x)*w);
-  const pit=at(.5,-r),dir=tan(start+sweep*.5);
-  const reach=Math.max(1,pit[0]-flank.point[0]);
-  const k=Math.min(reach*.64,23);
-  const contact=flank.point;
-  inner=mix(inner,[...add(pit,dir,-k),...add(contact,flank.dir,-Math.max(5,(contact[1]-pit[1])*.84)),...contact]);
-  cap=mix(cap,[contact[0]-4,contact[1]-8,60,-75,...top]);
-  topOuter=mix(topOuter,[69,-74,...add(target,dir,-15),...target]);
- }
+ const inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
+ const cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
  draw(out,'arm'+s,[top,topOuter,edge(.5,1,r),
   [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap]);
  out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg};
 }
 // One continuous silhouette from the shoulders to both hooves.
-function bodyPose(out,lean,shift,lower,air,flight){
- const sides=[],flanks={};
+function bodyPose(out,lean,shift,lower,air,flight,step){
+ const sides=[];
  for(const d of [1,-1]){
   const s=d===1?'R':'L';
   // Keep the soles still on the floor. Stagger the tuck, then reach
   // down before contact so both feet are level at touchdown.
   const phase=sat((flight-(d===1?.055:.11))/(d===1?.89:.85));
   const tuck=Math.sin(Math.PI*phase)**2;
-  const ang=tuck*(d===1?12:7),a=ang*rad;
-  const x=35+(d===1?8:5)*tuck, y=42-lower-tuck*(d===1?7:3);
+  const swing=Math.max(0,d*step);
+  const ang=tuck*(d===1?12:7)+8*swing,a=ang*rad;
+  const x=35+(d===1?8:5)*tuck+4*swing, y=42-lower-tuck*(d===1?7:3)-19*swing;
   const p=(u,v)=>[d*(x+u*Math.cos(a)+v*Math.sin(a)),y-u*Math.sin(a)+v*Math.cos(a)];
   out['foot'+s]={x:d*x,y,rotation:-ang*d};
   const h=shift+Math.sin(lean*rad)*77;
   const neck=[h+57*d,-87],hip=[shift+(68+2*air)*d,-5-lower*.27],inner=[shift,19-.66*lower];
-  const local=([x,y])=>[d*((x-shift)*Math.cos(lean*rad)+y*Math.sin(lean*rad)),y*Math.cos(lean*rad)-(x-shift)*Math.sin(lean*rad)];
-  const guide=[shift+70*d,-32];
-  const side=[neck,[h+67*d,-73],guide,hip].map(local);
-  // de Casteljau at 90% of the side curve gives a shared point and tangent.
-  const lerp=(a,b)=>add(a,add(b,a,-1),.9);
-  const [p0,p1,p2]=side.slice(1).map((v,j)=>lerp(side[j],v));
-  const q0=lerp(p0,p1),q1=lerp(p1,p2),v=add(q1,q0,-1);
-  flanks[s]={point:lerp(q0,q1),dir:v.map(x=>x/Math.hypot(...v))};
-  sides.push([neck,[h+67*d,-73,...guide,...hip],
+  sides.push([neck,[h+67*d,-73,shift+70*d,-32,...hip],
     [hip[0],hip[1]+14,...p(29, -9),...p(28,1)],
     [...p(15,5),...p(-15,5),...p(-28,1)],
     [...p(-29,-14),inner[0]+7*d,inner[1],...inner]]);
@@ -177,23 +160,9 @@ function bodyPose(out,lean,shift,lower,air,flight){
  }
  arr.push([left[0][0]+30,-98,right[0][0]-30,-98,...right[0]]);
  draw(out,'silhouette',arr);
- return flanks;
 }
-// The original open eye and the lifted lower lid share a single outline.
-function smilingEye(out,s,amount,joy){
- const open=[[-10.4,-13],[-10.4,-26.8,10.4,-26.8,10.4,-13],
-   [10.4,-13,10.4,13,10.4,13],[10.4,26.8,-10.4,26.8,-10.4,13],
-   [-10.4,13,-10.4,-13,-10.4,-13]];
- const lid=[[-13,-1],[-11,-7-joy*2,5,-10-joy*2,12,-3],
-  [16,1,14,5,10,4],[4,1,-3,1,-9,4],[-13,6,-15,3,-13,-1]];
- const curve=open.map((seg,j)=>seg.map((x,k)=>{
-  const lift=k%2===1 && (j===3||(j===2&&k>=2)||(j===4&&k<2));
-  const t=amount+(lift ? .16 : -.16)*amount*(1-amount);
-  return x+(lid[j][k]-x)*t;
- }));
- draw(out,'eye'+s,curve);
-}
-const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192]];
+const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
+             ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144]];
 const sat=n=>Math.min(1,Math.max(0,n));
 function frame(i,f,n){
  const t=f/n;
@@ -202,6 +171,7 @@ function frame(i,f,n){
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
  const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
  const flight=i===3?sat((t-.235)/.32):0;
+ let turn=0,look=0,step=0,stride=0;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
   raise=hold(.071,.242,.754,.928);
@@ -231,32 +201,59 @@ function frame(i,f,n){
   lean=1.85*air;headAngle=-3.3*air;
   nod=.17*hold(.08,.16,.17,.256)-.17*hold(.265,.356,.445,.531)+.20*hold(.535,.61,.632,.723);
   smile=hold(.175,.232,.663,.749);
- }else{
+ }else if(i===4){
   headAngle=-8*hold(.174,.383,.637,.879);
   smile=hold(.268,.352,.61,.7);
   lean=-2*hold(.17,.41,.57,.81);
   shift=lean*.9;
   lower=2.5*hold(.01,.15,.19,.34)-3*hold(.285,.46,.605,.77);
+ }else if(i===5){
+  // Two quick nods without folding the hands or bowing the torso.
+  nod=points([[0,0],[.105,-.17],[.261,.85],[.423,-.13],[.564,.62],[.74,-.07],[.875,0]]);
+  lower=3.1*hold(.139,.285,.312,.463)+2.1*hold(.466,.59,.611,.773);
+  shut=hold(.16,.223,.29,.372)+hold(.49,.544,.596,.682);
+ }else if(i===6){
+  // Eyes lead each turn. Pause to look, then turn through centre.
+  look=hold(.036,.11,.344,.45)-hold(.435,.505,.744,.853);
+  turn=hold(.073,.215,.386,.532)-hold(.471,.612,.78,.954);
+  shift=-4.2*turn;
+  lean=-2.1*turn;
+  headAngle=4.5*turn;
+  nod=-.23*Math.abs(turn);
+  blink=hold(.407,.429,.438,.463)+hold(.787,.805,.813,.842);
+ }else if(i===7){
+  // Four alternating steps with a double-support interval at each transfer.
+  const phase=4*Math.PI*t;
+  const weight=Math.sin(phase)*hold(0,.08,.92,1);
+  const lift=sat((Math.abs(Math.sin(phase))-.19)/.81);
+  step=Math.sign(weight)*lift*lift;
+  stride=Math.sin(phase-.19)*hold(0,.11,.89,1);
+  shift=-7.3*weight;
+  lean=-2.7*weight;
+  headAngle=1.35*stride;
+  lower=-5.2*weight*weight+1.65*hold(.05,.21,.79,.95);
+  nod=.065*Math.sin(2*phase)*hold(0,.1,.9,1);
+  blink=hold(.45,.475,.49,.524);
  }
  const breath=(1-Math.cos(2*Math.PI*t))*.65*(1-air);
  out.pelvis={y:447-57*air+lower};
  out.torso={x:shift,rotation:lean};
- out.head={rotation:headAngle,y:-92+nod*20+breath};
- out.face={y:-68+nod*9};
+ out.head={rotation:headAngle,x:-6*turn,y:-92+nod*20+breath};
+ out.face={x:-22*turn,scaleX:1-.055*Math.abs(turn),y:-68+nod*9};
  // Let cheeks follow the eyes into a smile and settle just after it.
  const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):0;
- const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):0;
+ const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- const flanks=bodyPose(out,lean,shift,lower,air,flight);
+ bodyPose(out,lean,shift,lower,air,flight,step);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0;
   if(i===0&&d===1){
    // Swing from the shoulder; let the outer half follow by a few frames.
    const lead=points([[0,0],[.12,0],[.225,1],[.337,0],[.448,.92],[.56,.1],[.67,.72],[.778,0]]);
    const follow=hold(.106,.264,.748,.957);
-   a+=(38+5*lead)*raise-3*hold(.01,.062,.065,.139)+2*hold(.887,.933,.944,.985);
-   b+=-8*raise+follow*(48+46*beat);
-   slide=16*raise;lift=(-8+4*lead)*raise;
+   a+=(49+6*lead)*raise-3*hold(.01,.062,.065,.139)+2*hold(.887,.933,.944,.985);
+   b+=-10*raise+follow*(25+40*beat);
+   slide=15*raise;lift=(1.6+2.2*lead)*raise;
   }else if(i===0){
    const counter=hold(.104,.291,.726,.925);
    a-=(4+1.5*beat)*counter;b-=3.5*counter;
@@ -270,32 +267,45 @@ function frame(i,f,n){
    const up=hold(.135+lag,.329+lag,.57+lag,.818+lag);
    const follow=hold(.168+lag,.366+lag,.582+lag,.856+lag);
    const settle=hold(.802,.856,.87,.966);
-   a+=54*up-8*hold(.028,.129,.135,.241)-3*settle;
-   b+=-8*up+follow*78+2*settle;
-   lift=(-7+3*d)*up-7*hold(.498,.569,.65,.73);slide=24*up;
+   a+=64*up-8*hold(.028,.129,.135,.241)-3*settle;
+   b+=-10*up+follow*47+2*settle;
+   lift=5*up;slide=17*up;
   }else if(i===2){
    const bow=hold(.026,.21,.69,.888);
    a-=37*bow;b-=43*hold(.067,.237,.707,.914);
    lift=-2*bow-2*hold(.205,.389,.561,.781);
-  }else{
+  }else if(i===4){
    const lag=d===1?.019:0;
    const gather=hold(.071+lag,.271+lag,.698+lag,.884+lag);
    a-=23.5*gather;
    b-=79*hold(.104+lag,.308+lag,.674+lag,.917+lag);
    lift=6*gather+3*hold(.319,.448,.544,.666);
    slide=.65*gather;
+  }else if(i===5){
+   a+=3.8*nod;b-=6*nod;lift=-lower*.6;
+  }else if(i===6){
+   a-=d*turn*5;b-=d*look*3;lift=2.1*d*turn;
+  }else if(i===7){
+   // Opposite arm reaches forward as the raised foot clears the floor.
+   const front=Math.max(0,-d*stride),back=Math.max(0,d*stride);
+   a+=8*back-19*front;
+   b+=6*back-31*front;
+   lift=6*front+3*back;
   }
-  arm(out,s,a,b,lift,slide,(i===0&&d===1)||i===3?flanks[s]:null);
-  out['Cheek'+s]={y:35-(i===3?11:8)*cheekLift,x:d*(81-3.4*cheekLift)};
-  const resting=Math.max(shut,blink);
-  const squeeze=sat(resting/.765);
-  const arc=resting>=.775?1:0;
-  const joy=i===3?1:0;
-  const amount=smile*(1+.18*d*(1-smile))*(1-.075*(1-joy)*(1-.7*beat));
-  smilingEye(out,s,amount,joy);
-  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:1.5*shut-1.4*Math.abs(glance)+1.4*amount-3.6*cheekLift};
+  arm(out,s,a,b,lift,slide);
+  out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
+  // Use the existing lids and smile paths. Narrow before the change
+  // of expression, then let the curved lid ease into its final height.
+  const closure=Math.max(smile,shut,blink);
+  const arc=closure>=.775?1:0;
+  const happy=i===0||i===3||i===4;
+  const curve=sat((closure-.765)/.235);
+  const squeeze=sat(closure/.765);
+  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
   out['eye'+s]={scaleY:1-.846*squeeze,scaleX:1+.19*squeeze*squeeze,opacity:1-arc};
-  out['shut'+s]={opacity:arc};
+  out['cheerEye'+s]={opacity:i===3?arc:0,scaleY:.48+.52*curve};
+  out['smileEye'+s]={opacity:happy&&i!==3?arc:0,scaleY:.55+.45*curve};
+  out['shut'+s]={opacity:happy?0:arc};
  });
  return out;
 }
