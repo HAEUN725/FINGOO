@@ -79,9 +79,7 @@ path('Head',head,'M-113 -121C-96 -171 -54 -196 0 -196C83 -196 117 -150 120 -98L1
 both((s,d)=>{
  oval('Cheek'+s,face,d*81,35,29.4,23,peach);
  const at=group('eyeAnchor'+s,face,d*50,0,{scaleX:d});
- path('eye'+s,at,'M-10.4 -13C-10.4 -26.8 10.4 -26.8 10.4 -13L10.4 13C10.4 26.8 -10.4 26.8 -10.4 13Z',eye);
- path('cheerEye'+s,at,'M-16 4C-15 -6 -8 -13 0 -13C8 -13 15 -6 16 4C17 10 11 12 9 6C5 -7 -5 -7 -9 6C-11 12 -17 10 -16 4Z',eye,{opacity:0});
- path('smileEye'+s,at,'M-15 4C-13 -12 10 -13 15 3C16 8 12 10 9 6C2 -2 -4 -1 -10 6C-13 10 -16 8 -15 4Z',eye,{opacity:0});
+ skin('eye'+s,at,eye);
  line('shut'+s,at,'M-11 0Q0 7 11 1',eye,6);
 });
 const nose=group('muzzle',face,0,40);
@@ -101,7 +99,7 @@ function draw(out,id,segments){
 const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Equal-length centreline, two tangent arcs sharing a 45px cross-section.
-function arm(out,s,angle,bend,lift,retract){
+function arm(out,s,angle,bend,lift,retract,flank){
  const start=angle*rad,sweep=bend*rad,L=63,r=22.5;
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
@@ -124,18 +122,30 @@ function arm(out,s,angle,bend,lift,retract){
  const back=edge(.5,0,-r);
  const target=at(.5,r);
  const rootGuide=add(target,tan(start+sweep*.5),-19);
- const topOuter=[75+7*blend,-86-6*blend,...rootGuide,...target];
+ let topOuter=[75+7*blend,-86-6*blend,...rootGuide,...target];
  const inside=[root[0]+(66-root[0])*blend,root[1]+(-36-root[1])*blend];
  const handle=at(.18,-r);
- const inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
- const cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
+ let inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
+ let cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
+ if(flank){
+  // Continue the inner arm into the moving torso side along its own tangent.
+  const p=sat((angle-34)/26),w=p*p*(3-2*p);
+  const mix=(from,to)=>from.map((x,j)=>x+(to[j]-x)*w);
+  const pit=at(.5,-r),dir=tan(start+sweep*.5);
+  const reach=Math.max(1,pit[0]-flank.point[0]);
+  const k=Math.min(reach*.64,23);
+  const contact=flank.point;
+  inner=mix(inner,[...add(pit,dir,-k),...add(contact,flank.dir,-Math.max(5,(contact[1]-pit[1])*.84)),...contact]);
+  cap=mix(cap,[contact[0]-4,contact[1]-8,60,-75,...top]);
+  topOuter=mix(topOuter,[69,-74,...add(target,dir,-15),...target]);
+ }
  draw(out,'arm'+s,[top,topOuter,edge(.5,1,r),
   [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap]);
  out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg};
 }
 // One continuous silhouette from the shoulders to both hooves.
 function bodyPose(out,lean,shift,lower,air,flight){
- const sides=[];
+ const sides=[],flanks={};
  for(const d of [1,-1]){
   const s=d===1?'R':'L';
   // Keep the soles still on the floor. Stagger the tuck, then reach
@@ -148,7 +158,15 @@ function bodyPose(out,lean,shift,lower,air,flight){
   out['foot'+s]={x:d*x,y,rotation:-ang*d};
   const h=shift+Math.sin(lean*rad)*77;
   const neck=[h+57*d,-87],hip=[shift+(68+2*air)*d,-5-lower*.27],inner=[shift,19-.66*lower];
-  sides.push([neck,[h+67*d,-73,shift+70*d,-32,...hip],
+  const local=([x,y])=>[d*((x-shift)*Math.cos(lean*rad)+y*Math.sin(lean*rad)),y*Math.cos(lean*rad)-(x-shift)*Math.sin(lean*rad)];
+  const guide=[shift+70*d,-32];
+  const side=[neck,[h+67*d,-73],guide,hip].map(local);
+  // de Casteljau at 90% of the side curve gives a shared point and tangent.
+  const lerp=(a,b)=>add(a,add(b,a,-1),.9);
+  const [p0,p1,p2]=side.slice(1).map((v,j)=>lerp(side[j],v));
+  const q0=lerp(p0,p1),q1=lerp(p1,p2),v=add(q1,q0,-1);
+  flanks[s]={point:lerp(q0,q1),dir:v.map(x=>x/Math.hypot(...v))};
+  sides.push([neck,[h+67*d,-73,...guide,...hip],
     [hip[0],hip[1]+14,...p(29, -9),...p(28,1)],
     [...p(15,5),...p(-15,5),...p(-28,1)],
     [...p(-29,-14),inner[0]+7*d,inner[1],...inner]]);
@@ -159,6 +177,21 @@ function bodyPose(out,lean,shift,lower,air,flight){
  }
  arr.push([left[0][0]+30,-98,right[0][0]-30,-98,...right[0]]);
  draw(out,'silhouette',arr);
+ return flanks;
+}
+// The original open eye and the lifted lower lid share a single outline.
+function smilingEye(out,s,amount,joy){
+ const open=[[-10.4,-13],[-10.4,-26.8,10.4,-26.8,10.4,-13],
+   [10.4,-13,10.4,13,10.4,13],[10.4,26.8,-10.4,26.8,-10.4,13],
+   [-10.4,13,-10.4,-13,-10.4,-13]];
+ const lid=[[-13,-1],[-11,-7-joy*2,5,-10-joy*2,12,-3],
+  [16,1,14,5,10,4],[4,1,-3,1,-9,4],[-13,6,-15,3,-13,-1]];
+ const curve=open.map((seg,j)=>seg.map((x,k)=>{
+  const lift=k%2===1 && (j===3||(j===2&&k>=2)||(j===4&&k<2));
+  const t=amount+(lift ? .16 : -.16)*amount*(1-amount);
+  return x+(lid[j][k]-x)*t;
+ }));
+ draw(out,'eye'+s,curve);
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192]];
 const sat=n=>Math.min(1,Math.max(0,n));
@@ -214,16 +247,16 @@ function frame(i,f,n){
  const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):0;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- bodyPose(out,lean,shift,lower,air,flight);
+ const flanks=bodyPose(out,lean,shift,lower,air,flight);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0;
   if(i===0&&d===1){
    // Swing from the shoulder; let the outer half follow by a few frames.
    const lead=points([[0,0],[.12,0],[.225,1],[.337,0],[.448,.92],[.56,.1],[.67,.72],[.778,0]]);
    const follow=hold(.106,.264,.748,.957);
-   a+=(49+6*lead)*raise-3*hold(.01,.062,.065,.139)+2*hold(.887,.933,.944,.985);
-   b+=-10*raise+follow*(25+40*beat);
-   slide=15*raise;lift=(1.6+2.2*lead)*raise;
+   a+=(38+5*lead)*raise-3*hold(.01,.062,.065,.139)+2*hold(.887,.933,.944,.985);
+   b+=-8*raise+follow*(48+46*beat);
+   slide=16*raise;lift=(-8+4*lead)*raise;
   }else if(i===0){
    const counter=hold(.104,.291,.726,.925);
    a-=(4+1.5*beat)*counter;b-=3.5*counter;
@@ -237,9 +270,9 @@ function frame(i,f,n){
    const up=hold(.135+lag,.329+lag,.57+lag,.818+lag);
    const follow=hold(.168+lag,.366+lag,.582+lag,.856+lag);
    const settle=hold(.802,.856,.87,.966);
-   a+=64*up-8*hold(.028,.129,.135,.241)-3*settle;
-   b+=-10*up+follow*47+2*settle;
-   lift=5*up;slide=17*up;
+   a+=54*up-8*hold(.028,.129,.135,.241)-3*settle;
+   b+=-8*up+follow*78+2*settle;
+   lift=(-7+3*d)*up-7*hold(.498,.569,.65,.73);slide=24*up;
   }else if(i===2){
    const bow=hold(.026,.21,.69,.888);
    a-=37*bow;b-=43*hold(.067,.237,.707,.914);
@@ -252,20 +285,17 @@ function frame(i,f,n){
    lift=6*gather+3*hold(.319,.448,.544,.666);
    slide=.65*gather;
   }
-  arm(out,s,a,b,lift,slide);
-  out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
-  // Use the existing lids and smile paths. Narrow before the change
-  // of expression, then let the curved lid ease into its final height.
-  const closure=Math.max(smile,shut,blink);
-  const arc=closure>=.775?1:0;
-  const happy=i===0||i===3||i===4;
-  const curve=sat((closure-.765)/.235);
-  const squeeze=sat(closure/.765);
-  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
+  arm(out,s,a,b,lift,slide,(i===0&&d===1)||i===3?flanks[s]:null);
+  out['Cheek'+s]={y:35-(i===3?11:8)*cheekLift,x:d*(81-3.4*cheekLift)};
+  const resting=Math.max(shut,blink);
+  const squeeze=sat(resting/.765);
+  const arc=resting>=.775?1:0;
+  const joy=i===3?1:0;
+  const amount=smile*(1+.18*d*(1-smile))*(1-.075*(1-joy)*(1-.7*beat));
+  smilingEye(out,s,amount,joy);
+  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:1.5*shut-1.4*Math.abs(glance)+1.4*amount-3.6*cheekLift};
   out['eye'+s]={scaleY:1-.846*squeeze,scaleX:1+.19*squeeze*squeeze,opacity:1-arc};
-  out['cheerEye'+s]={opacity:i===3?arc:0,scaleY:.48+.52*curve};
-  out['smileEye'+s]={opacity:happy&&i!==3?arc:0,scaleY:.55+.45*curve};
-  out['shut'+s]={opacity:happy?0:arc};
+  out['shut'+s]={opacity:arc};
  });
  return out;
 }
