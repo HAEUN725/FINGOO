@@ -42,6 +42,16 @@ oval('shadow',world,0,525,274,48,'#305544',{opacity:.13});
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
 const parts={};
 const skin=(id,parent,color)=>parts[id]=path(id,parent,null,color);
+const hoofPath='M-22.5 -2.8Q0 1 22.5 -2.8C23.5 16 14 27 -1 27C-17 27 -24 21 -22.5 -1Z';
+// In a front view, the receding hand passes behind the hip. Both layers
+// share a single joint solution and change depth while clear of the body.
+function armLayer(id){
+ const side=group('armSide'+id,trunk,0,0,{scaleX:id.endsWith('R')?1:-1});
+ skin('arm'+id,side,body);
+ const hoof=group('wrist'+id,side);
+ path('palm'+id,hoof,hoofPath,deep);
+}
+both(s=>armLayer('back'+s));
 skin('silhouette',base,body);
 parts.silhouette.fill={gradient:{type:'linear',start:{x:0,y:-16},end:{x:0,y:37},stops:[{position:0,color:body},{position:.51,color:'#98cdb3'},{position:1,color:'#a5d6bd'}]}};
 
@@ -50,12 +60,7 @@ both((s,d)=>{
  path('boot'+s,foot,'M-28 -2Q0 1 28 -2L27 17C27 29 23 30 0 30C-23 30 -27 29 -27 17Z',deep);
 });
 path('Belly',trunk,'M-50 -81Q0 -85 50 -81C60 -44 72 -6 45 14C24 30 -24 30 -45 14C-72 -6 -60 -44 -50 -81Z','#bde4cf');
-both((s,d)=>{
- const side=group('armSide'+s,trunk,0,0,{scaleX:d});
- skin('arm'+s,side,body);
- const hoof=group('wrist'+s,side);
- path('palm'+s,hoof,'M-22.5 -2.8Q0 1 22.5 -2.8C23.5 16 14 27 -1 27C-17 27 -24 21 -22.5 -1Z',deep)
-});
+both(s=>armLayer(s));
 // Layer shallow crescents in head space so the contact shadow stays on the
 // underside of the chin through tilts and bows. Fade before the shoulders.
 for (const [depth,opacity] of [[8,.028],[6.5,.041],[5,.052],[3.5,.063],[2,.079]]) {
@@ -100,9 +105,10 @@ function draw(out,id,segments){
 }
 const add=(a,b,n=1)=>[a[0]+n*b[0],a[1]+n*b[1]];
 const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
-// Equal-length centreline, two tangent arcs sharing a 45px cross-section.
-function arm(out,s,angle,bend,lift,retract){
- const start=angle*rad,sweep=bend*rad,L=63,r=22.5;
+// Two tangent arcs. When walking, the arm projects shorter at the
+// extremes of the swing and the far hand is slightly smaller.
+function arm(out,s,angle,bend,lift,retract,depth=0){
+ const start=angle*rad,sweep=bend*rad,L=63-(depth>0?11:15)*depth*depth,r=22.5*(1+.053*depth);
  const origin=[62+retract,-70-lift];
  const at=(t,w)=>{
   const mid=start+sweep*t/2;
@@ -129,12 +135,17 @@ function arm(out,s,angle,bend,lift,retract){
  const handle=at(.18,-r);
  const inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
  const cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
- draw(out,'arm'+s,[top,topOuter,edge(.5,1,r),
-  [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap]);
- out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg};
+ const contour=[top,topOuter,edge(.5,1,r),
+  [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap];
+ draw(out,'arm'+s,contour);
+ draw(out,'armback'+s,contour);
+ const behind=depth<-.035;
+ out['armSide'+s]={opacity:behind?0:1};
+ out['armSideback'+s]={opacity:behind?1:0};
+ out['wristback'+s]=out['wrist'+s]={x:end[0],y:end[1],rotation:-endAngle*deg,scaleX:r/22.5,scaleY:r/22.5};
 }
 // One continuous silhouette from the shoulders to both hooves.
-function bodyPose(out,lean,shift,lower,air,flight,step){
+function bodyPose(out,lean,shift,lower,air,flight,walk){
  const sides=[];
  for(const d of [1,-1]){
   const s=d===1?'R':'L';
@@ -142,11 +153,16 @@ function bodyPose(out,lean,shift,lower,air,flight,step){
   // down before contact so both feet are level at touchdown.
   const phase=sat((flight-(d===1?.055:.11))/(d===1?.89:.85));
   const tuck=Math.sin(Math.PI*phase)**2;
-  const swing=Math.max(0,d*step);
-  const ang=tuck*(d===1?12:7)+8*swing,a=ang*rad;
-  const x=35+(d===1?8:5)*tuck+4*swing, y=42-lower-tuck*(d===1?7:3)-19*swing;
-  const p=(u,v)=>[d*(x+u*Math.cos(a)+v*Math.sin(a)),y-u*Math.sin(a)+v*Math.cos(a)];
-  out['foot'+s]={x:d*x,y,rotation:-ang*d};
+  // Only the swing foot moves. The planted sole cancels the pelvis motion.
+  const moving=walk&&d===walk.side;
+  const swing=moving?walk.clearance:0;
+  const size=1+(moving?walk.depth:0);
+  const ang=tuck*(d===1?12:7)+(moving?walk.roll:0),a=ang*rad;
+  const x=35+(d===1?8:5)*tuck-(moving?walk.inset:0);
+  const y=42-lower-tuck*(d===1?7:3)-swing-30*(size-1);
+  // Use the same ankle transform for the leg outline and the attached hoof.
+  const p=(u,v)=>[d*(x+size*(u*Math.cos(a)+v*Math.sin(a))),y+size*(-u*Math.sin(a)+v*Math.cos(a))];
+  out['foot'+s]={x:d*x,y,rotation:-ang*d,scaleX:d*size,scaleY:size};
   const h=shift+Math.sin(lean*rad)*77;
   const neck=[h+57*d,-87],hip=[shift+(68+2*air)*d,-5-lower*.27],inner=[shift,19-.66*lower];
   sides.push([neck,[h+67*d,-73,shift+70*d,-32,...hip],
@@ -171,7 +187,7 @@ function frame(i,f,n){
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
  const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
  const flight=i===3?sat((t-.235)/.32):0;
- let turn=0,look=0,step=0,stride=0;
+ let turn=0,look=0,walk=null;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
   raise=hold(.071,.242,.754,.928);
@@ -222,17 +238,31 @@ function frame(i,f,n){
   nod=-.23*Math.abs(turn);
   blink=hold(.407,.429,.438,.463)+hold(.787,.805,.813,.842);
  }else if(i===7){
-  // Four alternating steps with a double-support interval at each transfer.
-  const phase=4*Math.PI*t;
-  const weight=Math.sin(phase)*hold(0,.08,.92,1);
-  const lift=sat((Math.abs(Math.sin(phase))-.19)/.81);
-  step=Math.sign(weight)*lift*lift;
-  stride=Math.sin(phase-.19)*hold(0,.11,.89,1);
-  shift=-7.3*weight;
-  lean=-2.7*weight;
-  headAngle=1.35*stride;
-  lower=-5.2*weight*weight+1.65*hold(.05,.21,.79,.95);
-  nod=.065*Math.sin(2*phase)*hold(0,.1,.9,1);
+  // Two cycles. During the first and last few frames of a step both
+  // feet touch the ground while the centre of mass changes sides.
+  const phase=t*4,side=Math.floor(phase)%2===0?1:-1;
+  const u=phase%1;
+  const q=sat((u-.065)/.835);
+  const envelope=Math.sin(Math.PI*q)**2;
+  const passing=Math.sin(Math.PI*u);
+  const transfer=side*passing;
+  // The foot tucks behind the body, passes under the hip, then reaches forward.
+  const reach=Math.sin(2*Math.PI*q)*Math.sin(Math.PI*q);
+  const clearance=20*envelope+2*reach;
+  const depth=-.116*reach;
+  const roll=2.2*envelope-5.4*reach;
+  const inset=2.3*envelope+1.9*reach;
+  // Shoulders change direction just before the hands. The opposite arm
+  // reaches its forward extreme between mid-swing and foot contact.
+  const carry=.27*hold(0,.10,.90,1);
+  const wave=lag=>side*Math.sin(Math.PI*u-carry-lag*passing*passing);
+  walk={side,clearance,depth,roll,inset,arm:wave(.23),hand:wave(.43)};
+  shift=-6.5*transfer;
+  lean=-1.05*transfer;
+  headAngle=.74*wave(.45);
+  // Small compression on contact followed by a rise over the supporting leg.
+  lower=1.7*Math.sin(2*Math.PI*u)-7.6*passing*passing;
+  nod=.065*Math.sin(2*Math.PI*u);
   blink=hold(.45,.475,.49,.524);
  }
  const breath=(1-Math.cos(2*Math.PI*t))*.65*(1-air);
@@ -244,7 +274,7 @@ function frame(i,f,n){
  const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- bodyPose(out,lean,shift,lower,air,flight,step);
+ bodyPose(out,lean,shift,lower,air,flight,walk);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0;
   if(i===0&&d===1){
@@ -286,13 +316,16 @@ function frame(i,f,n){
   }else if(i===6){
    a-=d*turn*5;b-=d*look*3;lift=2.1*d*turn;
   }else if(i===7){
-   // Opposite arm reaches forward as the raised foot clears the floor.
-   const front=Math.max(0,-d*stride),back=Math.max(0,d*stride);
-   a+=8*back-19*front;
-   b+=6*back-31*front;
-   lift=6*front+3*back;
+   const armPhase=-d*walk.arm, handPhase=-d*walk.hand;
+   const ease=x=>x<=0?0:x*x*(2-x);
+   const front=ease(armPhase),back=ease(-armPhase);
+   const elbow=ease(handPhase);
+   a-=22*front+11*back;
+   b-=42*elbow-5*back;
+   lift=3*front+5*back;
+   slide=-5*front-8*back;
   }
-  arm(out,s,a,b,lift,slide);
+  arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0);
   out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
   // Use the existing lids and smile paths. Narrow before the change
   // of expression, then let the curved lid ease into its final height.
@@ -313,8 +346,16 @@ for(const [id,props] of Object.entries(frame(0,0,180)))if(!id.includes('#p'))Obj
 for(const [i,[name,duration]] of clips.entries()){
  const tracks=[],frames=Array.from({length:duration+1},(_,f)=>frame(i,f,duration));
  for(const [target,fields] of Object.entries(frames[0])){
+  // The rear arm layer is only used in the walking cycle.
+  if(i!==7 && /^(armback|wristback)/.test(target))continue;
   for(const property of Object.keys(fields)){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
+   if(target.startsWith('armSide')&&property==='opacity'){
+    // A held key prevents semi-transparent hands on subframes.
+    keys=keys.filter((k,j)=>!j||keys[j-1].value!==k.value);
+    tracks.push({target,property,keyframes:keys.map(k=>({...k,easing:'hold'}))});
+    continue;
+   }
    const vertex=target.includes('#p');
    if(vertex&&property.endsWith('Rotation'))for(let j=1;j<keys.length;j++)keys[j].value-=360*Math.round((keys[j].value-keys[j-1].value)/360);
    // Reset the pose when a different clip is started mid-gesture.
