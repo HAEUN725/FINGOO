@@ -238,31 +238,26 @@ function frame(i,f,n){
   nod=-.23*Math.abs(turn);
   blink=hold(.407,.429,.438,.463)+hold(.787,.805,.813,.842);
  }else if(i===7){
-  // Two cycles. During the first and last few frames of a step both
-  // feet touch the ground while the centre of mass changes sides.
-  const phase=t*4,side=Math.floor(phase)%2===0?1:-1;
-  const u=phase%1;
-  const q=sat((u-.065)/.835);
-  const envelope=Math.sin(Math.PI*q)**2;
-  const passing=Math.sin(Math.PI*u);
-  const transfer=side*passing;
-  // The foot tucks behind the body, passes under the hip, then reaches forward.
-  const reach=Math.sin(2*Math.PI*q)*Math.sin(Math.PI*q);
-  const clearance=20*envelope+2*reach;
-  const depth=-.116*reach;
-  const roll=2.2*envelope-5.4*reach;
-  const inset=2.3*envelope+1.9*reach;
-  // Shoulders change direction just before the hands. The opposite arm
-  // reaches its forward extreme between mid-swing and foot contact.
-  const carry=.27*hold(0,.10,.90,1);
-  const wave=lag=>side*Math.sin(Math.PI*u-carry-lag*passing*passing);
-  walk={side,clearance,depth,roll,inset,arm:wave(.23),hand:wave(.43)};
-  shift=-6.5*transfer;
-  lean=-1.05*transfer;
-  headAngle=.74*wave(.45);
-  // Small compression on contact followed by a rise over the supporting leg.
-  lower=1.7*Math.sin(2*Math.PI*u)-7.6*passing*passing;
-  nod=.065*Math.sin(2*Math.PI*u);
+  // Use a continuous phase through the loop. At the edit point the
+  // previous arm is still following through as the next step starts.
+  const phase=4*t,theta=Math.PI*phase;
+  const side=Math.floor(phase)%2===0?1:-1;
+  const q=sat(((phase%1)-.04)/.905);
+  const lift=Math.sin(Math.PI*q)**2;
+  const reach=2*lift*Math.cos(Math.PI*q);
+  const clearance=18*lift+1.65*reach;
+  const depth=-.088*reach;
+  const roll=2.1*lift-4.8*reach;
+  const inset=2.2*lift+1.65*reach;
+  // Offset the peaks of the foot, opposite shoulder and hand. None
+  // of them eases back to the standing pose between cycles.
+  walk={side,clearance,depth,roll,inset,
+        arm:Math.sin(theta-.64),hand:Math.sin(theta-.86)};
+  shift=-6.3*Math.sin(theta+.14);
+  lean=-.87*Math.sin(theta+.09);
+  headAngle=.62*Math.sin(theta-.28);
+  lower=3.65*(Math.cos(2*theta-.46)-1);
+  nod=.048*Math.sin(2*theta-.76);
   blink=hold(.45,.475,.49,.524);
  }
  const breath=(1-Math.cos(2*Math.PI*t))*.65*(1-air);
@@ -317,13 +312,12 @@ function frame(i,f,n){
    a-=d*turn*5;b-=d*look*3;lift=2.1*d*turn;
   }else if(i===7){
    const armPhase=-d*walk.arm, handPhase=-d*walk.hand;
-   const ease=x=>x<=0?0:x*x*(2-x);
-   const front=ease(armPhase),back=ease(-armPhase);
-   const elbow=ease(handPhase);
-   a-=22*front+11*back;
-   b-=42*elbow-5*back;
-   lift=3*front+5*back;
-   slide=-5*front-8*back;
+   // Smooth projections across the passing pose, including when the
+   // arm switches from moving in front of the torso to moving behind it.
+   a-=armPhase*(12.5*armPhase+8);
+   b-=handPhase*(14.5*handPhase+25);
+   lift=armPhase*(3.5*armPhase-1);
+   slide=armPhase*(1.5-6.5*armPhase)+3*(1-armPhase*armPhase);
   }
   arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0);
   out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
