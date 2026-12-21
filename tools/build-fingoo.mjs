@@ -76,8 +76,9 @@ both((s,d)=>{
  const side=group('earSide'+s,head,0,0,{scaleX:d});
  path('hornEdge'+s,side,'M52 -179L84 -213C81 -226 53 -253 65 -259C81 -266 138 -228 149 -195C162 -158 134 -130 93 -136Z','#ffd49c');
  path('horn'+s,side,'M71 -258C89 -261 140 -220 144 -194C151 -158 113 -146 93 -154L69 -175L86 -210C90 -220 62 -251 71 -258Z','#fcebd2');
- path('ear'+s,side,'M85 -146Q126 -136 187 -98C190 -65 130 -28 104 -74Z','#86bea6');
- path('earPink'+s,side,'M110 -108Q144 -87 187 -98C193 -70 132 -31 110 -74Z',peach)
+ const ear=group('earPivot'+s,side);
+ path('ear'+s,ear,'M85 -146Q126 -136 187 -98C190 -65 130 -28 104 -74Z','#86bea6');
+ path('earPink'+s,ear,'M110 -108Q144 -87 187 -98C193 -70 132 -31 110 -74Z',peach)
 });
 path('HeadShade',head,'M-131 -54C-131 -146 -91 -196 0 -196C91 -196 131 -146 131 -54C137 -2 87 22 0 22C-87 22 -137 -2 -131 -54Z','#90c7af');
 path('Head',head,'M-113 -121C-96 -171 -54 -196 0 -196C83 -196 117 -150 120 -98L121 -53C124 -1 70 20 0 20C-69 20 -108 2 -108 -48Q-108 -110 -113 -121Z',mint);
@@ -255,7 +256,23 @@ function bodyPose(out,lean,shift,lower,air,flight,walk){
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
              ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144],
-             ['박수 치기',156],['얼굴 가리기',204],['기지개',240],['한 발 서기',210]];
+             ['박수 치기',156],['얼굴 가리기',204],['기지개',240],['한 발 서기',210],
+             ['발 까딱',168],
+             ['골똘히 생각',204],
+             ['꾸벅꾸벅',252],
+             ['귀 쫑긋',138],
+             ['윙크',126],
+             ['연속 점프',132],
+             ['신나는 춤',192],
+             ['힘내자',156],
+             ['고개 젓기',120],
+             ['깜짝 놀람',120],
+             ['시무룩',198],
+             ['어깨 으쓱',150],
+             ['옆으로 안내',186],
+             ['아래로 콕',156],
+             ['토닥토닥',180],
+             ['숨 고르기',300]];
 const sat=n=>Math.min(1,Math.max(0,n));
 function frame(i,f,n){
  const t=f/n;
@@ -263,8 +280,9 @@ function frame(i,f,n){
  const hold=(a,b,c,d)=>S(a,b)-S(c,d);
  function points(keys){for(let j=1;j<keys.length;j++){const [a,x]=keys[j-1],[b,y]=keys[j];if(t<=b)return x+(y-x)*S(a,b)}return keys.at(-1)[1]}
  const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
- const flight=i===3?sat((t-.235)/.32):0;
+ let flight=i===3?sat((t-.235)/.32):0;
  let clap=0,cover=0,peek=0,stretch=0,balance=0,wobble=0;
+ let ears=0,wide=0,gazeY=0,wink=0,step=null;
  let turn=0,look=0,walk=null;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
  if(i===0){
@@ -370,6 +388,132 @@ function frame(i,f,n){
   lower=3*hold(.014,.122,.13,.226)-3*balance+4*hold(.768,.865,.875,.964);
   blink=hold(.427,.452,.463,.498);
   look=balance;
+ }else if(i===12){
+  // Wait: transfer weight to the left before the free foot taps three times.
+  raise=hold(.015,.21,.75,.968);
+  beat=hold(.166,.264,.284,.36)+.82*hold(.407,.509,.519,.598)+.53*hold(.62,.688,.692,.753);
+  step={side:1,clearance:13*beat,depth:0,roll:17*beat,inset:-5*beat};
+  shift=-9*raise;lean=-3.1*raise;headAngle=8*raise-2*beat;
+  nod=.43*raise-.14*beat;lower=1.8*raise-2.2*beat;
+  look=-raise;blink=hold(.352,.377,.39,.423);
+ }else if(i===13){
+  // Thinking: follow the gaze with a small, delayed chin tap.
+  raise=hold(.06,.285,.72,.936);
+  beat=hold(.32,.383,.418,.48)+.8*hold(.534,.592,.608,.673);
+  turn=.41*hold(.096,.31,.682,.857);
+  look=hold(.042,.153,.662,.794);
+  lean=2.5*raise;headAngle=9*raise-1.7*beat;
+  nod=-.1*raise-.13*beat;shift=2*raise;
+  gazeY=-5*look;blink=hold(.698,.716,.732,.766);
+ }else if(i===14){
+  // Two sleepy dips and a quick catch before waking up.
+  raise=points([[0,0],[.22,.52],[.29,.22],[.52,1],[.62,1],[.704,-.27],[.807,.08],[.964,0]]);
+  shut=points([[0,0],[.17,1],[.225,1],[.298,.49],[.408,1],[.634,1],[.684,0]]);
+  blink=hold(.772,.793,.813,.846);
+  headAngle=-10*raise;lean=-3.3*raise;shift=-3.4*raise;
+  lower=9*raise;nod=.91*raise;ears=13*raise;gazeY=3*raise;
+  wide=.12*hold(.668,.708,.737,.78);
+ }else if(i===15){
+  // Listen: ears react before the face turns towards the sound.
+  raise=hold(.123,.314,.608,.879);
+  beat=hold(.034,.126,.202,.317)+.63*hold(.337,.397,.468,.585);
+  ears=-12*raise-10*beat;
+  turn=-.83*raise;look=-hold(.067,.148,.664,.796);
+  shift=5*raise;lean=4.5*raise;headAngle=-12.5*raise;
+  nod=-.25*raise;gazeY=-3*raise;wide=.13*beat;
+  blink=hold(.78,.813,.826,.859);
+ }else if(i===16){
+  raise=hold(.066,.307,.564,.861);
+  wink=hold(.211,.286,.52,.626);
+  lower=4*hold(.021,.117,.124,.208)-4*raise;
+  lean=-3.1*raise;headAngle=-10.5*raise;shift=-6*raise;
+  ears=-6*wink;nod=-.09*raise;
+  const kick=hold(.146,.342,.543,.782);
+  step={side:1,clearance:14*kick,depth:0,roll:16*kick,inset:-10*kick};
+ }else if(i===17){
+  // A small hop and a higher leap, with speed-matched compressions at
+  // the floor and constant gravity during the two flights.
+  const leap=(start,span,apex,pre,post,dip,land)=>{
+   const u=sat((t-start)/span),v=4*apex/span;
+   const push=sat((t-start+pre)/pre),touch=sat((t-start-span)/post);
+   lower+=dip*(S(start-pre-.093,start-pre)-push**(v*pre/dip))+
+          land*(1-(1-touch)**(v*post/land)-S(start+span+post,start+span+post+.105));
+   if(t>=start&&t<=start+span){flight=u;air=4*u*(1-u)*apex/57}
+   return 4*u*(1-u);
+  };
+  const small=leap(.162,.183,26,.06,.048,10,8);
+  const big=leap(.46,.245,47,.052,.058,7,12);
+  beat=small-big;
+  raise=hold(.132,.224,.29,.393)+hold(.407,.536,.632,.808);
+  lean=3*beat;headAngle=-6*beat;ears=10*air-4*raise;nod=.014*lower;
+  smile=hold(.135,.202,.724,.827);
+ }else if(i===18){
+  // Groove in time with alternating feet. Hip and shoulder lead the head.
+  const phase=4*t,theta=phase*Math.PI;
+  const amp=hold(0,.13,.87,1),sway=Math.sin(theta),lift=sway*sway*amp;
+  beat=amp*sway;raise=amp;
+  shift=10*beat;lean=4.6*beat;headAngle=-12*amp*Math.sin(theta-.38);
+  lower=amp*(4*Math.cos(2*theta-.5)-1.6);nod=.017*lower;
+  ears=6*amp*Math.sin(2*theta-.21);
+  step={side:sway>0?-1:1,clearance:16*lift,depth:0,roll:12*lift,inset:-7*lift};
+  smile=hold(.088,.178,.778,.907);
+ }else if(i===19){
+  // Two compact fist pumps with the other hoof held against the chest.
+  raise=hold(.024,.183,.725,.947);
+  beat=hold(.153,.253,.297,.398)+hold(.405,.532,.626,.797);
+  lean=-3*beat;shift=-4*beat;headAngle=7*beat;
+  lower=5*raise-11*beat;nod=.27*raise-.52*beat;
+  smile=hold(.419,.485,.641,.751);ears=-6*beat;
+ }else if(i===20){
+  // Short, diminishing shakes; the hands stay low.
+  turn=points([[0,0],[.155,1],[.318,-1],[.473,.92],[.633,-.75],[.795,.22],[.943,0]]);
+  look=turn;lean=-1.65*turn;headAngle=3.2*turn;shift=-2*turn;
+  shut=hold(.066,.148,.663,.797);nod=.34*shut;ears=4.5*shut;
+ }else if(i===21){
+  raise=points([[0,0],[.069,-.08],[.188,1],[.286,.87],[.39,.95],[.563,.53],[.795,0]]);
+  beat=hold(.102,.182,.475,.75);
+  wide=.23*beat;nod=-.37*raise;lower=-9*raise+6*hold(.62,.764,.769,.901);
+  headAngle=3.4*raise;ears=-17*beat+7*hold(.34,.45,.48,.57);
+  blink=hold(.541,.572,.599,.64)+hold(.705,.733,.749,.79);
+ }else if(i===22){
+  raise=hold(.047,.336,.651,.939);
+  const sigh=hold(.312,.449,.49,.685);
+  ears=18*hold(.108,.39,.673,.94);
+  nod=.68*raise+.24*sigh;lower=7*raise+3*sigh;
+  lean=1.9*raise;headAngle=5*raise;shift=1.7*raise;
+  gazeY=5*raise;shut=hold(.252,.334,.61,.765);
+ }else if(i===23){
+  raise=hold(.087,.277,.584,.828);
+  beat=hold(.327,.415,.464,.58);
+  lean=-1.7*raise;headAngle=-11*raise+5*beat;shift=-2*raise;
+  lower=-4*raise+3*beat;nod=.21*raise;gazeY=-3*raise;
+  ears=-5*raise;blink=hold(.62,.65,.672,.72);
+ }else if(i===24){
+  // Present the call to action on the right, then look back at the user.
+  raise=hold(.077,.312,.704,.936);
+  turn=-.95*hold(.066,.229,.483,.678);
+  look=-hold(.022,.122,.458,.589);
+  lean=4.35*raise;shift=6*raise;headAngle=-7*raise;
+  beat=hold(.34,.436,.488,.588);
+  nod=.18*beat;smile=hold(.568,.654,.754,.838);
+ }else if(i===25){
+  raise=hold(.023,.178,.767,.951);
+  beat=hold(.208,.308,.34,.46)+hold(.498,.596,.638,.764);
+  turn=-.46*raise;lean=4*raise+1.4*beat;shift=4*raise;
+  nod=.36*raise+.36*beat;lower=8*beat;gazeY=1.7*raise;
+  headAngle=4*raise;look=-raise;blink=hold(.81,.838,.85,.898);
+ }else if(i===26){
+  raise=hold(.04,.236,.781,.956);
+  beat=hold(.197,.28,.306,.402)+hold(.411,.493,.524,.603)+.83*hold(.61,.687,.713,.804);
+  shift=-6*raise;lean=-4*raise;headAngle=-6*raise+2*beat;
+  nod=.24*beat;lower=3*beat;smile=hold(.173,.261,.686,.833);
+ }else if(i===27){
+  // One full breath. The shoulders follow the inhale; the exhale is longer.
+  raise=hold(.045,.402,.474,.943);
+  shut=hold(.024,.121,.836,.957);
+  lower=-7*raise+4*hold(.65,.849,.883,.992);
+  nod=-.31*raise+.18*hold(.694,.837,.862,.974);
+  ears=-5*raise;
  }
  const breath=(1-Math.cos(2*Math.PI*t))*.65*(1-air);
  out.pelvis={y:447-57*air+lower};
@@ -377,10 +521,10 @@ function frame(i,f,n){
  out.head={rotation:headAngle,x:-6*turn,y:-92+nod*20+breath};
  out.face={x:-22*turn,scaleX:1-.055*Math.abs(turn),y:-68+nod*9};
  // Let cheeks follow the eyes into a smile and settle just after it.
- const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):i===8?smile:i===9?cover:0;
+ const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):i===8?smile:i===9?cover:i>=12?Math.max(wink,smile):0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:walk;
+ const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
  bodyPose(out,lean,shift,lower,air,flight,leg);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0,gesture;
@@ -452,18 +596,77 @@ function frame(i,f,n){
    a+=53*raise-14*d*wobble;
    b+=12*raise-8*d*wobble;
    slide=12*raise;lift=-5*raise;
+  }else if(i===12){
+   if(d===-1)gesture={ready:raise,contact:.6*raise,follow:.5*raise};
+   else {a+=4*beat;b-=10*raise;lift=3*beat}
+  }else if(i===13&&d===1){
+   const reach=(.626+.072*beat)*raise;
+   gesture={ready:Math.min(1,reach/.38),turn:sat((reach-.38)/.62),peekPose:true,d};
+  }else if(i===13){
+   gesture={ready:raise,contact:.74*raise,follow:.67*raise};
+  }else if(i===14){
+   a-=14*raise;b-=10*raise;lift=-5*raise;
+  }else if(i===15){
+   a+=(-5-10*d)*raise;b-=9*raise;lift=-d*4*raise;
+  }else if(i===16&&d===-1){
+   const reach=.66*raise;
+   gesture={ready:Math.min(1,reach/.38),turn:sat((reach-.38)/.62),peekPose:true,d};
+  }else if(i===16){
+   a+=29*raise;b+=11*wink;slide=5*raise;
+  }else if(i===17){
+   a+=(46*raise+17*beat*d);b+=14*raise+9*beat*d;
+   slide=13*raise;lift=3*air;
+  }else if(i===18){
+   const trail=raise*Math.sin(4*Math.PI*t-.26);
+   a+=29*raise-30*d*beat;b+=5*raise-22*d*trail;
+   slide=9*(raise-d*beat);lift=-1.4*d*beat;
+  }else if(i===19&&d===1){
+   const follow=hold(.174,.269,.312,.414)+hold(.424,.546,.638,.813);
+   a+=11*raise+46*beat;b+=4*raise+39*follow;slide=21*beat;lift=2*beat;
+  }else if(i===19){
+   gesture={ready:raise,contact:raise*.75,follow:raise*.84};
+  }else if(i===20){
+   gesture={ready:hold(.066,.217,.696,.913),contact:.64+.16*d*turn,follow:.5};
+  }else if(i===21){
+   a+=51*raise;b+=11*beat;slide=11*raise;lift=3*raise;
+  }else if(i===22){
+   a-=21*raise;b-=16*raise;lift=-5*raise;
+  }else if(i===23){
+   a+= (42-4*d)*raise-6*beat;b+=32*raise-8*beat;slide=11*raise;lift=7*raise-4*beat;
+  }else if(i===24&&d===1){
+   a+=60*raise+4*beat;b+=24*raise+7*beat;slide=16*raise;lift=2*beat;
+  }else if(i===24){
+   gesture={ready:hold(.125,.304,.635,.884),contact:.81,follow:.72};
+  }else if(i===25&&d===1){
+   const press=hold(.22,.32,.35,.47)+hold(.51,.608,.651,.776);
+   a+=36*raise-24*beat;b-=18*raise+14*press;
+   lift=9*raise-17*beat;slide=9*raise;
+  }else if(i===25){
+   a+=9*raise;b+=3*raise;lift=3*raise;
+  }else if(i===26&&d===-1){
+   a+=60*raise-15*beat;b+=8*raise-21*beat;
+   slide=15*raise;lift=-4*beat;
+  }else if(i===26){
+   gesture={ready:raise,contact:.79,follow:.61};
+  }else if(i===27){
+   const drift=hold(.089,.442,.5,.974);
+   a+=43*raise;b+=14*drift;slide=9*raise;lift=5*raise;
   }
   arm(out,s,a,b,lift,slide,walk?-d*walk.hand:0,gesture);
+  // Pivot the existing ear artwork at its root, just inside the head.
+  const earAngle=ears+(i===15?d*(-4*raise-5*beat):0),er=earAngle*rad;
+  out['earPivot'+s]={x:(99*(1-Math.cos(er))-115*Math.sin(er)),
+   y:-115*(1-Math.cos(er))-99*Math.sin(er),rotation:earAngle};
   out['Cheek'+s]={y:35-(i===3?8:5)*cheekLift,x:d*(81-1.6*cheekLift)};
   // Use the existing lids and smile paths. Narrow before the change
   // of expression, then let the curved lid ease into its final height.
-  const closure=Math.max(smile,i===9&&d===1?shut*(1-peek):shut,blink);
+  const closure=Math.max(d===-1?wink:0,smile,i===9&&d===1?shut*(1-peek):shut,blink);
   const arc=closure>=.775?1:0;
-  const happy=i===0||i===3||i===4||i===8;
+  const happy=i===0||i===3||i===4||i===8||wink>0||smile>0;
   const curve=sat((closure-.765)/.235);
   const squeeze=sat(closure/.765);
-  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
-  out['eye'+s]={scaleY:1-.846*squeeze,scaleX:1+.19*squeeze*squeeze,opacity:1-arc};
+  out['eyeAnchor'+s]={x:d*50+2.4*glance,y:gazeY-1.9*smile+1.5*shut-1.4*Math.abs(glance)};
+  out['eye'+s]={scaleY:(1-.846*squeeze)*(1+wide*.52),scaleX:(1+.19*squeeze*squeeze)*(1+wide),opacity:1-arc};
   out['cheerEye'+s]={opacity:i===3?arc:0,scaleY:.48+.52*curve};
   out['smileEye'+s]={opacity:happy&&i!==3?arc:0,scaleY:.55+.45*curve};
   out['shut'+s]={opacity:happy?0:arc};
@@ -476,7 +679,7 @@ for(const [i,[name,duration]] of clips.entries()){
  for(const [target,fields] of Object.entries(frames[0])){
   // The rear arm layer is only used in the walking cycle.
   if(i!==7 && /^(armback|wristback)/.test(target))continue;
-  if(i!==9 && /^(forearm|nearHand)/.test(target))continue;
+  // Forearm paths are emitted only for gestures that cross the face.
   for(const property of Object.keys(fields)){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));
    if(/^(armSide|wrist|peekSide)/.test(target)&&property==='opacity'){
