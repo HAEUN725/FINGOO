@@ -123,19 +123,39 @@ const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Solve the same shoulder and elbow transforms used by the Rive hierarchy.
 // Only the short join under the chin is skinned. The forearm and its hoof
 // rotate as one piece. Front-facing folds use the foreshortened drawing.
-function arm(out,s,angle,bend,depth,gesture){
+function arm(out,s,angle,bend,depth,gesture,lift,flank){
  const axis=tan((angle+bend)*rad),normal=norm((angle+bend)*rad);
- const elbow=add(joint,tan(angle*rad),upperLen);
+ // A small upward shoulder roll shares one origin with the rigid chain.
+ const shoulder=[joint[0]+.65*lift,joint[1]-2.1*lift];
+ const elbow=add(shoulder,tan(angle*rad),upperLen);
  const wrist=add(elbow,axis,lowerLen);
  const edge=w=>add(elbow,normal,w);
  const r=halfWidth;
  const top=[48,-108],outer=edge(r),mid=edge(-r);
  const rise=sat((angle-23)/55),blend=rise*rise*(3-2*rise);
  const mix=(x,y)=>x+(y-x)*blend;
- const topOuter=[75+6*blend,-91-11*blend,...add(outer,axis,-15),...outer];
- const x=mix(43,66.6),y=mix(-73,-18);
- const grip=Math.min(17,Math.hypot(mid[0]-x,mid[1]-y)*.39);
- const inner=[...add(mid,axis,-grip),mix(x+2,66),mix(y+14,y-21),x,y];
+ const topOuter=[75+6*blend+1.5*lift,-91-11*blend-2*lift,...add(outer,axis,-15-2*lift),...outer];
+ // Ease the inner sleeve onto the moving flank with a shared tangent.
+ // For lowered arms keep the underarm hidden inside the torso.
+ let x=mix(43,66.6),y=mix(-73,-18);
+ let handle=[mix(x+2,66),mix(y+14,y-21)];
+ if(flank&&angle>32){
+  const t=.72+.08*blend,u=1-t;
+  const [x0,y0]=flank[0],[x1,y1,x2,y2,x3,y3]=flank[1];
+  const cubic=(a,b,c,d)=>u**3*a+3*t*u*u*b+3*t*t*u*c+t**3*d;
+  const slope=(a,b,c,d)=>u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
+  const theta=out.torso.rotation*rad,co=Math.cos(theta),sn=Math.sin(theta);
+  const local=(dx,dy)=>[(s==='R'?1:-1)*(co*dx+sn*dy),co*dy-sn*dx];
+  const join=local(cubic(x0,x1,x2,x3)-out.torso.x,cubic(y0,y1,y2,y3));
+  const dir=local(slope(x0,x1,x2,x3),slope(y0,y1,y2,y3));
+  const incoming=add(join,dir,-(10+10*blend)/Math.hypot(...dir));
+  const w=sat((angle-32)/18),weight=w*w*(3-2*w);
+  const ease=(a,b)=>a+(b-a)*weight;
+  x=ease(x,join[0]);y=ease(y,join[1]);
+  handle=handle.map((v,k)=>ease(v,incoming[k]));
+ }
+ const grip=Math.min(17+2*lift,Math.hypot(mid[0]-x,mid[1]-y)*(.39+.05*lift));
+ const inner=[...add(mid,axis,-grip),...handle,x,y];
  const cap=[mix(x-2,63),mix(y-14,-46),49,-99,...top];
  // Overlap the rigid segment by three units to seal the joint at subframes.
  const len=gesture?lowerLen:3;
@@ -150,7 +170,7 @@ function arm(out,s,angle,bend,depth,gesture){
  const behind=depth<-.53;
  out['armSide'+s]={opacity:behind?0:1};
  out['armSideback'+s]={opacity:behind?1:0};
- out['pivotback'+s]=out['pivot'+s]={rotation:-angle,opacity:gesture?0:1};
+ out['pivotback'+s]=out['pivot'+s]={x:shoulder[0],y:shoulder[1],rotation:-angle,opacity:gesture?0:1};
  out['hingeback'+s]=out['hinge'+s]={rotation:-bend};
  const hand=pose?.hand??{x:0,y:0,rotation:0,scaleX:1,scaleY:1};
  out['wristback'+s]=out['wrist'+s]={...hand,opacity:pose&&!pose.front?1:0};
@@ -261,6 +281,8 @@ function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
  }
  arr.push([left[0][0]+30,-98,right[0][0]-30,-98,...right[0]]);
  draw(out,'silhouette',arr);
+ // Share each side's actual neck-to-hip curve with its sleeve.
+ return {R:right,L:left};
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
              ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144],
@@ -282,7 +304,8 @@ const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만
              ['토닥토닥',180],
              ['숨 고르기',300]];
 const sat=n=>Math.min(1,Math.max(0,n));
-function frame(i,f,n){
+function pose(i,f,n){
+ const arms={};
  const t=f/n;
  function S(a,b){const x=sat((t-a)/(b-a));return x*x*(3-2*x)}
  const hold=(a,b,c,d)=>S(a,b)-S(c,d);
@@ -545,14 +568,14 @@ function frame(i,f,n){
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
- bodyPose(out,lean,shift,lower,air,flight,leg,hop);
+ const flanks=bodyPose(out,lean,shift,lower,air,flight,leg,hop);
  both((s,d)=>{
   let a=21.7,b=-5,gesture;
   if(i===0&&d===1){
    // Wave at the elbow while keeping the shoulder steady.
    const wave=points([[0,0],[.14,0],[.252,1],[.365,-.82],[.456,.93],[.569,-.76],[.666,.67],[.794,0]]);
-   a+=67*raise+4.5*wave;
-   b+=13*raise+15*wave;
+   a+=65*raise+4*wave;
+   b+=17*raise+14*wave;
   }else if(i===0){
    a-=5*hold(.104,.291,.726,.925);
   }else if(i===1){
@@ -560,8 +583,8 @@ function frame(i,f,n){
   }else if(i===3){
    const lag=d===1?.012:0;
    const up=hold(.135+lag,.337+lag,.566+lag,.829+lag);
-   a+=74*up-6*hold(.028,.129,.135,.241);
-   b+=16*up;
+   a+=71*up-6*hold(.028,.129,.135,.241);
+   b+=22*up;
   }else if(i===2){
    const bow=hold(.026,.21,.69,.888);
    a-=45*bow;b-=13*bow;
@@ -576,7 +599,7 @@ function frame(i,f,n){
   }else if(i===7){
    const swing=-d*walk.arm;
    a-=20*swing+10*swing*swing;
-   b-=10*swing;
+   b-=11*swing;
   }else if(i===8){
    const delay=d===1?.009:0;
    const ready=hold(.012+delay,.196+delay,.768+delay,.965+delay);
@@ -588,11 +611,11 @@ function frame(i,f,n){
   }else if(i===10){
    const lag=d===1?.026:0;
    const up=hold(.112+lag,.34+lag,.709+lag,.913+lag);
-   a+=(73-1.2*d*lean)*up-5*hold(.009,.087,.12,.22);
-   b+=14*up;
+   a+=(70-1.2*d*lean)*up-5*hold(.009,.087,.12,.22);
+   b+=20*up;
   }else if(i===11){
-   a+=51*raise-12*d*wobble;
-   b+=4*raise-3*d*wobble;
+   a+=48*raise-11*d*wobble;
+   b+=10*raise-5*d*wobble;
   }else if(i===12){
    if(d===-1)gesture={ready:raise,contact:.6*raise,follow:.5*raise};
    else a+=3*beat-3*raise;
@@ -612,12 +635,12 @@ function frame(i,f,n){
    a+=30*raise;b+=5*raise;
   }else if(i===17){
    const sweep=points([[0,0],[.085,-.10],[.25,.72],[.391,.31],[.573,1],[.815,-.024],[1,0]]);
-   a+=52*sweep+10*d*beat;
-   b+=9*sweep+3*d*beat;
+   a+=48*sweep+9*d*beat;
+   b+=17*sweep+5*d*beat;
   }else if(i===18){
    const accent=1+.075*Math.sin(2*Math.PI*t);
-   a+=32+26*d*beat*accent;
-   b+=3+7*d*beat;
+   a+=30+23*d*beat*accent;
+   b+=7+13*d*beat;
   }else if(i===19&&d===1){
    a+=11*raise+53*beat;b+=19*beat;
   }else if(i===19){
@@ -625,13 +648,13 @@ function frame(i,f,n){
   }else if(i===20){
    gesture={ready:hold(.066,.217,.696,.913),contact:.61,follow:.54};
   }else if(i===21){
-   a+=50*raise;b+=7*raise;
+   a+=47*raise;b+=13*raise;
   }else if(i===22){
    a-=21*raise;b-=5*raise;
   }else if(i===23){
    a+=(52-5*d)*raise-6*beat;b+=15*raise;
   }else if(i===24&&d===1){
-   a+=64*raise+5*beat;b+=10*raise;
+   a+=61*raise+4*beat;b+=16*raise+2*beat;
   }else if(i===24){
    gesture={ready:hold(.125,.304,.635,.884),contact:.81,follow:.72};
   }else if(i===25&&d===1){
@@ -639,13 +662,13 @@ function frame(i,f,n){
   }else if(i===25){
    a+=9*raise;
   }else if(i===26&&d===-1){
-   a+=60*raise-22*beat;b+=6*raise-6*beat;
+   a+=57*raise-20*beat;b+=12*raise-10*beat;
   }else if(i===26){
    gesture={ready:raise,contact:.79,follow:.61};
   }else if(i===27){
-   a+=45*raise;b+=7*raise;
+   a+=42*raise;b+=13*raise;
   }
-  arm(out,s,a,b,walk?-d*walk.hand:0,gesture);
+  arms[s]={a,b,flank:flanks[s],depth:walk?-d*walk.hand:0,gesture};
   // Pivot the existing ear artwork at its root, just inside the head.
   const earAngle=ears+(i===15?d*(-4*raise-5*beat):0),er=earAngle*rad;
   out['earPivot'+s]={x:(99*(1-Math.cos(er))-115*Math.sin(er)),
@@ -663,6 +686,37 @@ function frame(i,f,n){
   out['cheerEye'+s]={opacity:i===3?arc:0,scaleY:.48+.52*curve};
   out['smileEye'+s]={opacity:happy&&i!==3?arc:0,scaleY:.55+.45*curve};
   out['shut'+s]={opacity:happy?0:arc};
+ });
+ return {out,arms};
+}
+// Bake a short overlap between shoulder and elbow at 60 fps. Sample around
+// the loop so walking and dancing have the same timing across the seam.
+let cycle;
+function frame(i,f,n){
+ if(cycle?.i!==i||cycle.n!==n){
+  cycle={i,n,poses:Array.from({length:n+1},(_,k)=>pose(i,k,n))};
+ }
+ const {out,arms}=cycle.poses[f];
+ both(s=>{
+  const at=k=>cycle.poses[(f+k+n)%n].arms[s];
+  const {a,b,depth,gesture}=arms[s];
+  if(gesture){
+   // Keep hand contacts exact. Let the elbow start to fold just before
+   // the hands meet, including the release between consecutive claps.
+   const fold={...gesture};
+   if(!fold.peekPose)fold.follow=.55*gesture.follow+.45*at(2).gesture.follow;
+   arm(out,s,a,b,depth,fold,0);
+   return;
+  }
+  const avg=(key,k)=>(at(k-2)[key]+4*at(k-1)[key]+6*at(k)[key]+4*at(k+1)[key]+at(k+2)[key])/16;
+  const upper=avg('a',0),lead=.55*(avg('a',1)-upper);
+  // Cap the angular follow-through during quick reversals. There is no
+  // spring, scale change or independent wrist translation.
+  const lag=7*Math.tanh((.8*(avg('a',-2)-upper)-lead)/7);
+  const shoulder=upper+lead;
+  const bend=avg('b',-2)+lag;
+  const rise=sat((shoulder-23)/70);
+  arm(out,s,shoulder,bend,depth,null,rise*rise*(3-2*rise),arms[s].flank);
  });
  return out;
 }
