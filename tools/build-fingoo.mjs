@@ -59,7 +59,7 @@ both((s,d)=>{
  const foot=group('foot'+s,base,d*35,42,{scaleX:d});
  path('boot'+s,foot,'M-28 -2Q0 1 28 -2L27 17C27 29 23 30 0 30C-23 30 -27 29 -27 17Z',deep);
 });
-path('Belly',trunk,'M-50 -81Q0 -85 50 -81C60 -44 72 -6 45 14C24 30 -24 30 -45 14C-72 -6 -60 -44 -50 -81Z','#bde4cf');
+path('Belly',trunk,'M-42 -85Q0 -89 42 -85C45 -53 75 -10 45 14C24 30 -24 30 -45 14C-75 -10 -45 -53 -42 -85Z','#bde4cf');
 both(s=>armLayer(s));
 // Layer shallow crescents in head space so the contact shadow stays on the
 // underside of the chin through tilts and bows. Fade before the shoulders.
@@ -131,18 +131,20 @@ function arm(out,s,angle,bend,lift,retract,depth=0,gesture){
   return [...add(at(a,w),tan(start+a*sweep),k),...add(at(b,w),tan(start+b*sweep),-k),...at(b,w)];
  };
  const end=at(1,0),endAngle=start+sweep;
- const raised=sat((angle-27)/49);
- const blend=raised*raised*(3-2*raised);
- const top=[52,-96];
+ // The inner arm sweeps from the cuff into the shoulder. On an
+ // outward reach, round the armpit into the flank before closing it.
+ const target=at(.5,r),mid=at(.5,-r);
+ const axis=tan(start+sweep*.5);
+ const rise=sat((angle-30)/44),blend=rise*rise*(3-2*rise);
+ const top=[48,-108];
+ const topOuter=[75+7*blend,-91-9*blend,...add(target,axis,-19),...target];
+ const mix=(x,y)=>x+(y-x)*blend;
  const root=at(0,-r);
- const back=edge(.5,0,-r);
- const target=at(.5,r);
- const rootGuide=add(target,tan(start+sweep*.5),-19);
- const topOuter=[75+7*blend,-86-6*blend,...rootGuide,...target];
- const inside=[root[0]+(66-root[0])*blend,root[1]+(-36-root[1])*blend];
- const handle=at(.18,-r);
- const inner=[...back.slice(0,2),handle[0]*(1-blend)+68*blend,handle[1]*(1-blend)-45*blend,...inside];
- const cap=[root[0]*(1-blend)+63*blend,-84+34*blend,49+11*blend,-95,...top];
+ const x=mix(Math.max(39,root[0]+.8)-sat((-bend-45)/36)*4,66.6);
+ const y=mix(-73,-18);
+ const grip=Math.min(17,Math.hypot(mid[0]-x,mid[1]-y)*.36);
+ const inner=[...add(mid,axis,-grip),mix(x+2,66),mix(y+14,y-21),x,y];
+ const cap=[mix(x-2,63),mix(y-14,-46),49,-99,...top];
  const contour=[top,topOuter,edge(.5,1,r),
   [...at(1,r/3),...at(1,-r/3),...at(1,-r)],edge(1,.5,-r),inner,cap];
  const pose=gesture && bentArm(contour,end,-endAngle,gesture);
@@ -180,9 +182,9 @@ function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0
  const seam=[...add(wrist,normal,7.5),...add(wrist,normal,-7.5),...minus];
  const elbow=peekPose?[102-4*h-6*tilt,-42-21*h-5*tilt]:[98-12*follow-2*contact,-43-9*follow];
  const [ex,ey]=elbow;
- const shoulder=[52,-96];
- const outer=[76,-87,ex,ey-20,...elbow];
- const cap=[42,-83,47,-92,...shoulder];
+ const shoulder=[48,-108];
+ const outer=[76,-91,ex,ey-20,...elbow];
+ const cap=[44,-86,47,-98,...shoulder];
  const root=mix(rest[1],outer,ready);
  const radius=17+10*contact;
  const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
@@ -191,7 +193,7 @@ function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0
  // Ease into the inside shoulder with a continuous tangent at the elbow.
  const innerRoot=[40-5*contact,-73];
  const middle=mix(rest[4].slice(4),innerRoot,ready);
- const dir=mix(tan(24.5*rad),[.12-.4*contact,1],ready);
+ const dir=mix([.14,1],[.12-.4*contact,1],ready);
  const innerLead=distance(rest[4],rest[3].slice(4))*(1-ready)+ready*(5-2*contact);
  const inside=[...add(minus,axis,-innerLead),
   ...add(middle,dir,distance(rest[4].slice(2),rest[4].slice(4))*(1-ready)+ready*8),...middle];
@@ -222,7 +224,7 @@ function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0
 }
 
 // One continuous silhouette from the shoulders to both hooves.
-function bodyPose(out,lean,shift,lower,air,flight,walk){
+function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
  const sides=[];
  for(const d of [1,-1]){
   const s=d===1?'R':'L';
@@ -230,20 +232,27 @@ function bodyPose(out,lean,shift,lower,air,flight,walk){
   // down before contact so both feet are level at touchdown.
   const phase=sat((flight-(d===1?.055:.11))/(d===1?.89:.85));
   const tuck=Math.sin(Math.PI*phase)**2;
+  const flex=hop?(d===hop?.92:.54)*tuck:tuck;
   // Only the swing foot moves. The planted sole cancels the pelvis motion.
   const moving=walk&&d===walk.side;
   const swing=moving?walk.clearance:0;
   const size=1+(moving?walk.depth:0);
-  const ang=tuck*(d===1?12:7)+(moving?walk.roll:0),a=ang*rad;
-  const x=35+(d===1?8:5)*tuck-(moving?walk.inset:0);
-  const y=42-lower-tuck*(d===1?7:3)-swing-30*(size-1);
+  const ang=flex*(hop?(d===hop?13:4):d===1?12:7)+(moving?walk.roll:0),a=ang*rad;
+  const x=35+(hop?(d===hop?7:3):d===1?8:5)*flex-(moving?walk.inset:0);
+  const y=42-lower-flex*(hop?(d===hop?11:-2):d===1?7:3)-swing-30*(size-1);
   // Use the same ankle transform for the leg outline and the attached hoof.
   const p=(u,v)=>[d*(x+size*(u*Math.cos(a)+v*Math.sin(a))),y+size*(-u*Math.sin(a)+v*Math.cos(a))];
   out['foot'+s]={x:d*x,y,rotation:-ang*d,scaleX:d*size,scaleY:size};
   const h=shift+Math.sin(lean*rad)*77;
   const neck=[h+57*d,-87],hip=[shift+(68+2*air)*d,-5-lower*.27],inner=[shift,19-.66*lower];
-  sides.push([neck,[h+67*d,-73,shift+70*d,-32,...hip],
-    [hip[0],hip[1]+14,...p(29, -9),...p(28,1)],
+  // Maintain the same tangent above and below the hip. Shorten the
+  // handles as the free foot comes up to avoid a crease at the ankle.
+  const ankle=p(28,1),span=ankle[1]-hip[1];
+  const reach=sat((38-span)/28);
+  hip[0]+=(ankle[0]-hip[0])*.26*reach;
+  const slope=(ankle[0]-hip[0])/(span+22)*reach;
+  sides.push([neck,[h+67*d,-73,hip[0]-slope*17+2*d,-32,...hip],
+    [hip[0]+slope*span*.37,hip[1]+span*.37,...p(28.9,1-span*.23),...ankle],
     [...p(15,5),...p(-15,5),...p(-28,1)],
     [...p(-29,-14),inner[0]+7*d,inner[1],...inner]]);
  }
@@ -282,6 +291,7 @@ function frame(i,f,n){
  const out={question:{x:-185,y:140,scaleX:.001,scaleY:.001,rotation:-12,opacity:0}};
  let flight=i===3?sat((t-.235)/.32):0;
  let clap=0,cover=0,peek=0,stretch=0,balance=0,wobble=0;
+ let hop=0;
  let ears=0,wide=0,gazeY=0,wink=0,step=null;
  let turn=0,look=0,walk=null;
  let lean=0,nod=0,headAngle=0,raise=0,air=0,lower=0,smile=0,shut=0,blink=0,beat=0,shift=0;
@@ -431,32 +441,43 @@ function frame(i,f,n){
   const kick=hold(.146,.342,.543,.782);
   step={side:1,clearance:14*kick,depth:0,roll:16*kick,inset:-10*kick};
  }else if(i===17){
-  // A small hop and a higher leap, with speed-matched compressions at
-  // the floor and constant gravity during the two flights.
-  const leap=(start,span,apex,pre,post,dip,land)=>{
-   const u=sat((t-start)/span),v=4*apex/span;
-   const push=sat((t-start+pre)/pre),touch=sat((t-start-span)/post);
-   lower+=dip*(S(start-pre-.093,start-pre)-push**(v*pre/dip))+
-          land*(1-(1-touch)**(v*post/land)-S(start+span+post,start+span+post+.105));
-   if(t>=start&&t<=start+span){flight=u;air=4*u*(1-u)*apex/57}
-   return 4*u*(1-u);
+  // Two parabolas joined by a single, loaded stance. Match both
+  // contact velocities so the first landing powers the second takeoff.
+  const f=t*n,small=23,big=42.54;
+  const v1=4*small/25,v2=4*big/34;
+  const spring=(u,h0,h1,v0,v1)=>h0+(h1-h0)*u*u*(3-2*u)+u*(1-u)*((1-u)*v0-u*v1);
+  const fly=(start,span,height,side)=>{
+   hop=side;flight=(f-start)/span;
+   air=4*height*flight*(1-flight)/57;
   };
-  const small=leap(.162,.183,26,.06,.048,10,8);
-  const big=leap(.46,.245,47,.052,.058,7,12);
-  beat=small-big;
-  raise=hold(.132,.224,.29,.393)+hold(.407,.536,.632,.808);
-  lean=3*beat;headAngle=-6*beat;ears=10*air-4*raise;nod=.014*lower;
-  smile=hold(.135,.202,.724,.827);
+  if(f<14)lower=9*S(0,14/n);
+  else if(f<23)lower=spring((f-14)/9,9,0,0,-9*v1);
+  else if(f<48)fly(23,25,small,-1);
+  else if(f<62)lower=spring((f-48)/14,0,0,14*v1,-14*v2);
+  else if(f<96)fly(62,34,big,1);
+  else if(f<103)lower=spring((f-96)/7,0,12,7*v2,0);
+  else lower=12*(1-S(103/n,117/n))-1.75*hold(110/n,119/n,119/n,1);
+  beat=hold(.128,.265,.294,.433)-hold(.442,.579,.635,.806);
+  lean=2.1*beat;headAngle=-4*beat;
+  ears=7*beat*beat-5*hold(.31,.394,.404,.485)-6*hold(.695,.782,.802,.881);
+  nod=points([[0,0],[.118,.18],[.267,-.12],[.423,.24],[.612,-.18],[.795,.23],[.904,-.045],[1,0]]);
+  smile=hold(.144,.222,.751,.873);
  }else if(i===18){
-  // Groove in time with alternating feet. Hip and shoulder lead the head.
-  const phase=4*t,theta=phase*Math.PI;
-  const amp=hold(0,.13,.87,1),sway=Math.sin(theta),lift=sway*sway*amp;
-  beat=amp*sway;raise=amp;
-  shift=10*beat;lean=4.6*beat;headAngle=-12*amp*Math.sin(theta-.38);
-  lower=amp*(4*Math.cos(2*theta-.5)-1.6);nod=.017*lower;
-  ears=6*amp*Math.sin(2*theta-.21);
-  step={side:sway>0?-1:1,clearance:16*lift,depth:0,roll:12*lift,inset:-7*lift};
-  smile=hold(.088,.178,.778,.907);
+  // Each half-cycle has a brief double-support interval. Weight leads
+  // the free foot, and the head settles slightly after the hips.
+  const theta=4*Math.PI*t;
+  const sway=Math.sin(theta),accent=Math.sin(theta/2);
+  const phase=sat(((theta/Math.PI)%1-.115)/.79);
+  const lift=Math.sin(phase*Math.PI)**2;
+  beat=Math.sin(theta-.18);
+  shift=10.5*Math.sin(theta+.18);
+  lean=3.4*Math.sin(theta+.04);headAngle=-8.7*Math.sin(theta-.32);
+  lower=4.2*Math.cos(2*theta-.21)-.9;
+  nod=.065*Math.cos(2*theta-.62);
+  ears=3.5*Math.sin(2*theta-.78);
+  step={side:sway>0?-1:1,clearance:(15+2*accent)*lift,depth:0,
+        roll:(10-4*Math.cos(Math.PI*phase))*lift,inset:-4.8*lift};
+  smile=hold(.036,.125,.79,.9);
  }else if(i===19){
   // Two compact fist pumps with the other hoof held against the chest.
   raise=hold(.024,.183,.725,.947);
@@ -525,7 +546,7 @@ function frame(i,f,n){
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
- bodyPose(out,lean,shift,lower,air,flight,leg);
+ bodyPose(out,lean,shift,lower,air,flight,leg,hop);
  both((s,d)=>{
   let a=29,b=-9,lift=0,slide=0,gesture;
   if(i===0&&d===1){
@@ -614,12 +635,18 @@ function frame(i,f,n){
   }else if(i===16){
    a+=29*raise;b+=11*wink;slide=5*raise;
   }else if(i===17){
-   a+=(46*raise+17*beat*d);b+=14*raise+9*beat*d;
-   slide=13*raise;lift=3*air;
+   // Carry the arms through the rebound, with the wrists trailing.
+   const sweep=points([[0,0],[.089,-.11],[.25,.72],[.391,.27],[.57,1],[.797,-.04],[.892,.09],[1,0]]);
+   const trail=points([[0,0],[.13,-.1],[.294,.78],[.44,.15],[.62,1],[.845,-.09],[.926,.03],[1,0]]);
+   a+=53*sweep+10*d*beat;
+   b+=17*trail+6*d*beat;
+   slide=13*sweep;lift=3*trail;
   }else if(i===18){
-   const trail=raise*Math.sin(4*Math.PI*t-.26);
-   a+=29*raise-30*d*beat;b+=5*raise-22*d*trail;
-   slide=9*(raise-d*beat);lift=-1.4*d*beat;
+   const theta=4*Math.PI*t;
+   const follow=Math.sin(theta-.55),accent=1+.09*Math.sin(theta/2);
+   a+=31+24*d*beat*accent;
+   b+=4+20*d*follow;
+   slide=9+6*d*beat;lift=2.3*d*follow;
   }else if(i===19&&d===1){
    const follow=hold(.174,.269,.312,.414)+hold(.424,.546,.638,.813);
    a+=11*raise+46*beat;b+=4*raise+39*follow;slide=21*beat;lift=2*beat;
