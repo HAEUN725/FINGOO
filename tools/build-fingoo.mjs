@@ -36,28 +36,11 @@ function path(id,parent,data,color,props={}){
 }
 const oval=(id,parent,x,y,w,h,color,props={})=>root.shapes.push({id,parent,x,y,width:w,height:h,type:'ellipse',fill:{color},...props});
 const line=(id,parent,str,color,thickness)=>path(id,parent,str,null,{closed:false,stroke:{color,thickness,cap:'round',join:'round'}});
-// Anchor all shading to the actual vector part. Rive colors use AARRGGBB.
-function ramp(type,x,y,u,v,colors){
- const stops=colors.map(c=>typeof c==='string'?{color:c}:{position:c[0],color:c[1]});
- return {gradient:{type,start:{x,y},end:{x:u,y:v},stops}};
-}
-const radial=(x,y,r,...colors)=>ramp('radial',x,y,x+r,y,colors);
-const linear=(x,y,u,v,...colors)=>ramp('linear',x,y,u,v,colors);
-function paint(id,fill){
- const shape=root.shapes.find(s=>s.id===id);
- if(!shape)throw new Error('Unknown part: '+id);
- shape.fill=fill;
-}
-function softSpot(id,parent,x,y,rx,ry,colors){
- const anchor=group(id+'Anchor',parent,x,y,{scaleY:ry/rx});
- oval(id,anchor,0,0,2*rx,2*rx,'#ffffff',{fill:radial(0,0,rx,...colors)});
-}
 // The front view uses one color for both arms. Only the receding layer is darker.
-const body='#a5cebd',deep='#467b67',eye='#1a493d';
+const body='#a5cebd',deep='#467b67',eye='#1a493d',peach='#edc0b5';
 const sleeve=id=>id.startsWith('back')?'#8ebca9':'#abd6c2';
 const world=group('stage',undefined,306,0);
-softSpot('shadow',world,0,522,149,26,['#305544','#cf305544','#85305544','#00305544']);
-softSpot('contact',world,0,519,94,12,['#4034594b','#3434594b','#0034594b']);
+oval('shadow',world,0,521,252,39,'#305544',{opacity:.1});
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
 const parts={};
 const skin=(id,parent,color)=>parts[id]=path(id,parent,null,color);
@@ -73,48 +56,34 @@ function armLayer(id){
  path('palm'+id,hoof,hoofPath,deep);
  const pivot=group('pivot'+id,side,...joint);
  const elbow=group('hinge'+id,pivot,0,upperLen);
- // One continuous silhouette carries light from the shoulder to the wrist.
+ // The shoulder and forearm share one uninterrupted fill.
  const fixed=group('cuff'+id,elbow,0,lowerLen);
  path('fixedHoof'+id,fixed,hoofPath,deep);
- const back=id.startsWith('back'),left=id.endsWith('L');
- paint('arm'+id,back?linear(0,-84,0,5,'#79aa98','#99c8b3','#88b6a3'):
-  radial(99,-46,77,left?'#bfe4d2':'#b6dfcb',left?'#add8c3':'#a2d1bd','#8bbda9','#78ae99'));
- for(const part of ['palm','fixedHoof'])paint(part+id,radial(left?9:-9,6,33,'#598f78','#467b67','#32644f'));
 }
 both(s=>armLayer('back'+s));
 skin('silhouette',base,body);
-both(s=>skin('sidePlane'+s,base,'#93c3b1'));
+both(s=>skin('sidePlane'+s,base,s==='L'?'#93c3b1':'#9ac9b6'));
 skin('Belly',base,'#c1e5d4');
-paint('silhouette',linear(-15,-90,1,46,'#7daF9c','#a8d4bf','#aad6c3','#93c3b1'));
-paint('sidePlaneL',linear(0,-84,0,45,'#78ab9b','#a0ceb8','#9bcbba'));
-paint('sidePlaneR',linear(0,-84,0,45,'#6ea694','#86bba6','#80b09e'));
-paint('Belly',radial(-12,-36,88,'#cceedd',[.36,'#c3e9d6'],[.68,'#b0ddc8'],'#9bceba'));
 both((s,d)=>{
  const foot=group('foot'+s,base,d*34.125,42,{scaleX:d});
  path('boot'+s,foot,'M-28.275 -1.5Q0 .45 28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L-8.775 30Q-28.275 30 -28.275 10.5Z',deep);
- paint('boot'+s,radial(-d*10,4,39,'#59917a','#477f6b','#346754'));
+ // Match the small shaded side of the hoof to the moving leg.
+ const rim=group('hoofRim'+s,foot,0,0,{scaleX:-d});
+ path('sole'+s,rim,'M28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L4 30Q16 27 16 12L16 -0.84Z','#3c705e');
 });
 both(s=>armLayer(s));
 
-// A short falloff sits under the chin and tilts with the head.
-softSpot('chinShade',head,0,6,82,24,['#63346f5e','#48346f5e','#22346f5e','#00346f5e']);
+// The small, tapered contact plane follows the chin on bows and tilts.
+path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#366e5c',{opacity:.13});
 
 // Front elevation of the square illustrated base. The head, nose, belly
 // and space between the two hooves share the same neutral axis.
 const unit=1.95,midX=158,eyeY=193;
 const art=group('headArt',head,-midX*unit,-236*unit,{scaleX:unit,scaleY:unit});
+// Directional flat shading varies only the width of the bevel, keeping
+// the outline, face and eye spacing symmetric on the centre line.
 path('HeadShade',art,'M158 130C207 130 224 136 228 179C232 224 225 241 185 242Q158 243 131 242C91 241 84 224 88 179C92 136 109 130 158 130Z','#93c3b1');
-path('Head',art,'M158 130C205 130 218 137 221 176L222 202C223 230 211 238 183 238L133 238C105 238 93 230 94 202L95 176C98 137 111 130 158 130Z','#b4d9c9');
-paint('HeadShade',linear(106,139,174,246,'#bfe6d3','#a9d6c1','#91c4af','#7eae9c'));
-paint('Head',radial(133,155,99,'#cfefdf',[.45,'#bce3d1'],[.75,'#b0dac9'],'#96c8b5'));
-// A broad upper rim and separate cheek lighting keep the rounded square
-// silhouette readable even when the expression changes.
-path('forehead',art,'M104 145C113 133 131 131 158 131C186 131 204 135 211 145C196 137 179 136 158 136C134 136 117 138 104 145Z',null,
- {fill:linear(104,136,210,142,'#25fffff0','#5cfffff4','#05ffffff')});
-both((s,d)=>{
- softSpot('apple'+s,art,158+d*42,208,20,21,['#4ffffced','#26fff8e4','#00fff8ea']);
-});
-
+path('Head',art,'M158 130C205 130 222 137 225 177L226 201C227 228 216 237 186 237L137 237C111 237 101 229 100 205L99 174C99 138 114 130 158 130Z','#b4d9c9');
 // Reflect identical ears and horns through the centre. Keep both ear
 // rotations in local space so they twitch around their own roots.
 both((s,d)=>{
@@ -124,51 +93,33 @@ both((s,d)=>{
  path('ear'+s,ear,'M96 158Q85 164 62 181Q62 196 78 201Q92 205 97 197Q100 177 96 158Z','#a3cebb');
  path('earPink'+s,ear,'M62 181Q80 185 98 178Q99 196 94 199C83 206 63 199 62 181Z','#f8b6aa');
  const horn=group('hornBase'+s,side,-158,0);
- paint('ear'+s,linear(70,171,99,191,'#b8dfcf','#a5cebd','#81b4a1'));
- paint('earPink'+s,radial(75,193,25,'#ffc6b9','#f8b6aa','#de978d'));
- path('hornContact'+s,horn,'M96 162Q111 150 125 134Q128 135 128 138Q116 156 99 169Q96 168 96 162Z',null,
-  {fill:linear(111,148,116,153,'#4836705f','#0036705f')});
  path('hornEdge'+s,horn,'M98 165C81 163 69 157 72 139C74 125 88 108 107 99Q114 95 119 99Q123 102 118 109L111 121L126 134Q113 152 98 165Z','#e5d3aa');
  path('horn'+s,horn,'M98 164C85 160 73 156 75 141C77 124 92 108 109 98Q118 95 119 101C115 110 108 120 110 124L124 135Q112 152 98 164Z','#fff2d9');
  path('hornTip'+s,horn,'M108 98C115 96 121 98 121 102Q121 105 112 116Q115 102 108 98Z','#f4d689');
- paint('hornEdge'+s,linear(88,116,108,162,'#f7e4ba','#e4c991','#d5b983'));
- paint('horn'+s,radial(d<0?91:104,122,43,'#fffdf2','#fff5de','#f7e3bc'));
- paint('hornTip'+s,linear(112,98,119,111,'#ffe8a8','#f4d689','#e6be70'));
 });
 const eyes={L:[132,eyeY,5.9,12.2],R:[184,eyeY,5.9,12.2]};
 const cheeks={L:[116,212,7.8,5.6],R:[200,212,7.8,5.6]};
 const fx=x=>(x-midX)*unit,fy=y=>(y-eyeY)*unit;
 both((s,d)=>{
  const [cx,cy,rx,ry]=cheeks[s], [x,y,w,h]=eyes[s];
- const blush=group('Cheek'+s,face,fx(cx),fy(cy));
- softSpot('blush'+s,blush,0,0,rx*unit*1.26,ry*unit*1.26,['#ffbaac',[.51,'#fabdb1'],[.76,'#bdf2b6ac'],'#00f7b3a7']);
+ oval('Cheek'+s,face,fx(cx),fy(cy),2*rx*unit,2*ry*unit,peach);
  const at=group('eyeAnchor'+s,face,fx(x),fy(y),{scaleX:d});
- // Group the small catchlight with the open lid so it cannot float during a blink.
- const open=group('eye'+s,at);
- oval('iris'+s,open,0,0,2*w*unit,2*h*unit,eye,
-  {fill:linear(0,-24,0,24,'#153d34','#18473c','#306253')});
- oval('light'+s,open,-3.1*d,-11,5.8,6.4,'#effff7',{opacity:.91});
+ oval('eye'+s,at,0,0,2*w*unit,2*h*unit,eye);
  path('cheerEye'+s,at,'M-16 4C-15 -6 -8 -13 0 -13C8 -13 15 -6 16 4C17 10 11 12 9 6C5 -7 -5 -7 -9 6C-11 12 -17 10 -16 4Z',eye,{opacity:0});
  path('smileEye'+s,at,'M-15 4C-13 -12 10 -13 15 3C16 8 12 10 9 6C2 -2 -4 -1 -10 6C-13 10 -16 8 -15 4Z',eye,{opacity:0});
  line('shut'+s,at,'M-11 0Q0 7 11 1',eye,6);
 });
 const nose=group('muzzle',face,0,-eyeY*unit,{scaleX:unit,scaleY:unit});
-softSpot('snoutShade',nose,1,221,32,17.5,['#563e7d69','#563e7d69','#423e7d69','#003e7d69']);
+// The nose projects just beyond the flat face, with a narrow underside.
+path('nosePlane',nose,'M-26.5 216Q-26.5 228 -12 229L14 229Q24 229 26 219Q25 234 11 234L-12 234Q-28 234 -26.5 216Z','#9ac9b6');
 path('Muzzle',nose,'M0 197C18 197 26.5 205 26.5 218Q26.5 232 13 232L-13 232Q-26.5 232 -26.5 218C-26.5 205 -18 197 0 197Z','#fff3dc');
-paint('Muzzle',radial(-6,203,32,'#fffef1',[.52,'#fff4dd'],[.85,'#f7e4c7'],'#ead1aa'));
-both((s,d)=>{
- oval('nose'+s,nose,d*9.25,213.7,6.9,7.4,'#fffaea');
- oval('nostril'+s,nose,d*9.25,213,6.3,6.8,'#996f3f',
-  {fill:linear(0,-3.4,0,3.4,'#785232','#a87c49')});
-});
+both((s,d)=>oval('nose'+s,nose,d*9.25,213,6.3,6.8,'#996f3f'));
 // In the peek pose the same hooves pass in front of the cheeks.
 both((s,d)=>{
  const side=group('peekSide'+s,trunk,0,0,{scaleX:d,opacity:0});
  skin('forearm'+s,side,sleeve(s));
  const wrist=group('nearHand'+s,side);
  path('nearPalm'+s,wrist,hoofPath,deep);
- paint('forearm'+s,radial(72,-103,68,'#c3e8d7','#addac5','#8dbda9'));
- paint('nearPalm'+s,radial(0,11,29,'#558c74','#467b67','#356650'));
 });
 const q=group('question',world,180,133,{opacity:0});
 line('mark',q,'M-16 -7C-17 -33 20 -32 18 -10C17 4 2 1 2 16','#ecac35',10);oval('dot',q,2,32,11,11,'#ecac35');
@@ -349,10 +300,12 @@ function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
  const z=lower*.58;
  both((s,d)=>{
   const edge=d===1?right:left,[x,y]=edge[2].slice(-2);
+  // The left plane catches less light. Both seams follow the ankle.
+  const w=s==='L'?19:8;
   draw(out,'sidePlane'+s,[...edge.slice(0,3),
-   [x-4*d,y+1,x-8*d,y+1,x-12*d,y],
-   [x-3*d,y-33,shift+66*d,-50,center+36*d,-95],
-   [center+40*d,-96,center+44*d,-96,...edge[0]]]);
+   [x-w*d/3,y+1,x-w*d*2/3,y+1,x-w*d,y],
+   [x-(w-9)*d,y-33,shift+(77-w)*d,-50,center+(48-w)*d,-95],
+   [center+(48-w*.66)*d,-96,center+(48-w*.33)*d,-96,...edge[0]]]);
  });
  draw(out,'Belly',[[center-28,-95],
    [center-44,-69,shift-53,-39,shift-51,-12-z*.52],
@@ -645,8 +598,7 @@ function pose(i,f,n){
  // Let cheeks follow the eyes into a smile and settle just after it.
  const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):i===8?smile:i===9?cover:i>=12?Math.max(wink,smile):0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
- out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.13-.057*air};
- out.contact={opacity:1-sat(air*2.5)};
+ out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.1-.052*air};
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
  const flanks=bodyPose(out,lean,shift,lower,air,flight,leg,hop);
  both((s,d)=>{
