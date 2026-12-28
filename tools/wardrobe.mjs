@@ -1,26 +1,33 @@
-// Front-view adaptations of the eight approved colorways, in native Rive units.
+// Front-view adaptations of the eight approved outfits in 11 colors each, in native Rive units.
 // Each output has its own 28 timelines and can run without the viewer.
 import fs from 'node:fs';
-export const outfits=[
- ['base','기본'],['school','교복','#303f5d','#424e69','#394f7e','#233866'],
- ['finance','금융인','#3b3a3c','#303034','#333235','#383739'],
- ['pajamas','잠옷','#ff9ca6','#ff91b5','#ff8d99','#ff9ca6'],
- ['casual','캐주얼','#ffda58','#ffca41','#ffd149','#ffd455'],
- ['turtle','거북이','#236349','#29364e','#4b7e68','#1b6847'],
- ['cut','칼손절러','#f7f8f7','#93dfce','#fffdf8','#8ad8c4'],
- ['ant','개미 투자자','#313135','#2b2b30','#35333b','#323236'],
- ['beast','야수 트레이더','#24252b','#29364e','#272836','#323236']
-];
+// Color order, fabrics, accessories and original selections from the v9 SVG sheet.
+const colors=['갈색 검정 남색 녹색 베이지 보라 와인 핑크 하늘색 회색 흰색','갈색 검정 남색 녹색 베이지 보라 와인 핑크 하늘색 회색 흰색','갈색 검정 남색 노랑 녹색 베이지 보라 빨강 핑크 하늘색 흰색','검정 남색 노랑 녹색 베이지 보라 빨강 핑크 하늘색 회색 흰색'].map(x=>x.split(' '))
+const palette=[
+['704535 303034 303f5d 2b5045 d0b59b b59add 873a44 f9a3ae 9fc4eb 6d6e76 f8f0e2','584135 48474d 424e69 355349 bfa78b ab94d0 833944 f2aab5 95b5dc 464952 e6dace','805037 353637 394f7e 526957 c59971 9767af 85303a ee899a 7aaada 696a6c e5d4bd','966956 282b32 233866 4b8776 613629 9372cb d94051 f07c9c 589be3 737788 d8cdb7'],
+['76503c 3b3a3c 354562 648265 c9ab88 a080c6 773540 f996a3 83b9e6 616267 f5ecdc','674232 303034 303b54 617b63 c2a27c 9e7cc4 6b2f39 eb8791 76ace0 535359 eee2d2','774930 333235 273e5f 416049 ca9e6c 8e60af 8a2936 e87e91 65ace5 56575b e9d8bf','745042 383739 244879 507261 d6b790 b190e1 9a3242 fa849f 80bfee 888c97 f3e7d8'],
+['ac5937 464548 2b437a ffdb55 97d979 ffd2ab c693ff ff575e ff9ca6 73c6ff fff0d9','d89971 37363a 334c8d ffd94c 9eda70 ffcea1 c584fa f43e48 ff91b5 93cfff f9e7d5','b96436 3f3d42 3459b1 ffd13c 8fd45d fec69c b569ee f95061 ff8d99 56adfb f8e8d8','b86745 49484b 32477b ffda53 8cce70 ffe0c1 b881ff ff4953 ff9ca6 73b6ff fff0df'],
+['313135 22456a ffda58 236349 e4c8a3 d1a2f8 e93239 ff9fb3 97d1fc d0cfd0 fff0d8','2b2b30 253e64 ffca41 286a46 e1bf91 c38af4 e82f38 ff91aa 89c0f6 c8c6c5 f8e9d2','35333b 335279 ffd149 2b7556 ca9663 be82ff f24549 ff9ab0 73bdfd b7bbbd e8daca','323236 1c3b67 ffd455 1b6847 e3c297 bf94ec d92831 ff91a4 76b1f7 96959c f9efdd']
+].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
+const chosen=[2,1,8,2,3,10,0,0];
+const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
+export const outfits=[['base','기본'],['school','교복'],['finance','금융인'],['pajamas','잠옷'],['casual','캐주얼'],['turtle','거북이'],['cut','칼손절러'],['ant','개미 투자자'],['beast','야수 트레이더']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#467b67';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
 const carry=new Set([0,1,5,6,7,12,13,14,15,19,22,24,25]);
 const two=new Set([1,5,6,7,12,14,15,22]);
-export function dress(k,{root,group,path,oval,line}){
- const [key,label,j,pants,shoe,cap]=outfits[k];
+export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
  const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
- const hoodie=k>=4,white=cut,zip=cut||wild;
- const dark=D(j,white?.17:.26),light=L(j,.07),stitch=white?'#bacacb':D(j,.43);
+ const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
+ const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
+ const j=cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const pants=turtle||wild?'#29364e':cut?'#93dfce':t;
+ const shoe=wild?'#272836':turtle?L(j,.18):cut?W:sh;
+ const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
+ const accent=contrast===night?'#16795f':jade;
+ const monogram=white?night:W;
+ const dark=D(j,white?.17:.26),light=L(j,.07),stitch=cut&&white?'#bacacb':D(j,.43);
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -46,7 +53,7 @@ export function dress(k,{root,group,path,oval,line}){
   pair(G(p,10,0),q=>{S(q,'M2.5 9L4.2 8',bg,1.35);E(q,1.65,14.4,1.2,1.55,bg)})
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
- const fabricEdge={color:'#cad8d6',thickness:2.15,cap:'round',join:'round'};
+ const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
  const sides=['L','R'];
  if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -70,7 +77,7 @@ export function dress(k,{root,group,path,oval,line}){
     for(const x of [-18,-4,10,23])R(q,x,-22,4,24,1,L(pants,.10));
     for(const y of [-15,-6])R(q,-28,y,56,3,1,D(pants,.28));
    }
-   if(pj)R(q,-28,-15,56,4,1,'#ffcad7');
+   if(pj)R(q,-28,-15,56,4,1,original?'#ffcad7':L(pants,.48));
    if(biz||wild)S(q,'M1 -22L1 2',D(pants,.25),1.5);
    const sneaker=cas||turtle||cut||ant;
    if(sneaker){
@@ -78,15 +85,15 @@ export function dress(k,{root,group,path,oval,line}){
     P(q,'M-29 16L-28 -1Q-28 -9 -19 -9L16 -9Q22 -9 23 0Q32 6 31 16Z',cas||cut?'#fdfbf7':shoe);
     P(q,'M-29 16L-28 -3Q-28 -9 -21 -9L-10 -9L-21 16Z',cut?cap:cas?shoe:D(shoe,.21));
     P(q,'M-3 16Q2 3 14 3Q29 3 31 16Z',W);
-    S(q,'M-6 -3L13 -3M-5 2L15 2',cut?'#8ad8c4':cas?'#eeb939':W,3);
+    S(q,'M-6 -3L13 -3M-5 2L15 2',cut?'#8ad8c4':cas?(original?'#eeb939':D(shoe,.08)):white?D(shoe,.24):W,3);
     S(q,'M-29 17L30 17','#d8d8d3',1.7);
-    if(ant)S(q,'M-19 7L-14 11L-8 3',jade,3)
+    if(ant)S(q,'M-19 7L-14 11L-8 3',accent,3)
    }else{
     R(q,-29,-4,59,34,10,D(shoe,pj?.18:.39));
     R(q,-29,-7,59,31,12,shoe);
     P(q,'M-29 15C-29 0 29 0 30 15Q30 23 15 23L-15 23Q-29 23 -29 15Z',L(shoe,.08));
     if(pj)P(q,'M-22 17Q0 6 24 17Q15 23 -1 23Q-16 23 -22 17Z',D(shoe,.12));
-    else{E(q,13,14,14,6,L(shoe,.22));S(q,'M-9 -2L9 -2M-11 3L11 3',school?L(shoe,.55):D(shoe,.34),2.8)}
+    else{E(q,13,14,14,6,L(shoe,.22));S(q,'M-9 -2L9 -2M-11 3L11 3',school?(white?D(shoe,.42):L(shoe,.55)):D(shoe,.34),2.8)}
    }
   }
   const b='torso';
@@ -96,25 +103,25 @@ export function dress(k,{root,group,path,oval,line}){
   P(b,'M-31 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12Q-64 -68 -31 -108Z',j);
   if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
-   const tie=school?'#c83b36':'#222328';
+   const tie=school?['#ad4037','#b32b3f','#c83b36','#28604d','#9a6d41','#714f96','#722236','#df7383','#578ece','#323643','#aa8960'][i]:original?'#222328':D(j,white?.44:.37);
    P(b,'M-5 -71L5 -71L10 -50L0 -37L-10 -50Z',tie);P(b,'M-12 -79L12 -79L5 -65L-5 -65Z',D(tie,.09));
    pair(b,q=>{
     P(q,'M0 -77L33 -87L23 -57Z','#dbdfe1');P(q,'M0 -77L33 -87L23 -61Z',W);
     P(q,'M35 -88L0 -36L50 -65L40 -71L54 -76L49 -86Z',L(j,.08));
-    S(q,'M49 -86L54 -76L40 -71L50 -65L0 -36',school?W:stitch,school?2.75:2.1);
+    S(q,'M49 -86L54 -76L40 -71L50 -65L0 -36',school?piping:stitch,school?2.75:2.1);
     if(school){R(q,21,-21,26,13,3,D(j,.21));R(q,21,-21,26,4,1,L(j,.12))}
    });
    S(b,'M0 -36Q-5 -19 0 13',stitch,2);
-   E(b,6,-21,9,9,school?W:stitch);
-   if(school)E(b,6,-2,9,9,W);
+   E(b,6,-21,9,9,school?piping:stitch);
+   if(school)E(b,6,-2,9,9,piping);
    else{R(b,23,-40,27,12,2,'#bb7a21');R(b,23,-40,27,10,2,'#ffcc54');P(b,'M26 -39L41 -39L34 -33L26 -33Z','#ffe3a0')}
   }else if(pj){
    P(b,'M-34 -86L34 -86L0 -56Z',D(j,.15));
    pair(b,q=>{P(q,'M0 -56L28 -89L49 -88Q60 -68 34 -68Q31 -57 0 -56Z',L(j,.14));
-    S(q,'M49 -88Q60 -68 34 -68Q31 -57 0 -56',W,3.6)});
-   S(b,'M0 -56Q-7 -47 -5 18M-74 3Q0 14 74 3',W,3.3);
-   for(const y of [-42,-22,-3]){E(b,8,y+2,10,10,D(j,.17));E(b,8,y,9,9,W)}
-   P(b,'M26 -45L53 -45L53 -26Q40 -15 26 -26Z',D(j,.08));S(b,'M26 -45L53 -45',W,3)
+    S(q,'M49 -88Q60 -68 34 -68Q31 -57 0 -56',piping,3.6)});
+   S(b,'M0 -56Q-7 -47 -5 18M-74 3Q0 14 74 3',piping,3.3);
+   for(const y of [-42,-22,-3]){E(b,8,y+2,10,10,D(j,.17));E(b,8,y,9,9,piping)}
+   P(b,'M26 -45L53 -45L53 -26Q40 -15 26 -26Z',D(j,.08));S(b,'M26 -45L53 -45',piping,3)
   }else{
    P(b,'M-80 0Q0 11 80 0L79 9Q78 19 60 19Q0 24 -60 19Q-79 18 -80 8Z',D(j,.1));
    S(b,'M-78 2Q0 12 78 2',D(j,.21),2);
@@ -122,38 +129,38 @@ export function dress(k,{root,group,path,oval,line}){
    pair(b,q=>{
     P(q,'M0 -55Q23 -69 52 -67Q67 -66 60 -89L30 -87Z',dark);
     P(q,'M0 -58Q18 -73 51 -73Q63 -73 60 -88L31 -87Z',L(j,.12));
-    if(turtle)S(q,'M40 -83Q59 -68 56 -29','#153d33',10);
-    if(cas||turtle){S(q,'M18 -67L18 -41',D(j,.19),6);S(q,'M18 -67L18 -43',W,3.5);E(q,18,-42,8,8,W)}
+    if(turtle)S(q,'M40 -83Q59 -68 56 -29',original?'#153d33':D(j,.46),10);
+    if(cas||turtle){S(q,'M18 -67L18 -41',D(j,.19),6);S(q,'M18 -67L18 -43',piping,3.5);E(q,18,-42,8,8,piping)}
    });
    if(zip){S(b,'M0 -56L0 19',stitch,3);R(b,-3,-55,6,13,2,'#abafae');R(b,-1.5,-51,3,4,1,D(j,.2))}
    if(cas){
     P(b,'M-28 -34L28 -34Q31 -20 44 -15L44 2Q0 7 -44 2L-44 -15Q-31 -20 -28 -34Z',D(j,.17));
-    P(b,'M-26 -32L26 -32Q29 -19 41 -14L41 0Q0 4 -41 0L-41 -14Q-29 -19 -26 -32Z',L(j,.14));letterF(G(b,29,-62,.58),W)
+    P(b,'M-26 -32L26 -32Q29 -19 41 -14L41 0Q0 4 -41 0L-41 -14Q-29 -19 -26 -32Z',L(j,.14));letterF(G(b,29,-62,.58),monogram)
    }
    if(turtle){
     const q=G(b,0,-17,1.78,1.78,-5);
-    pair(q,t=>{P(t,'M5 -3C7 -6 12 -4 12 .1Q12 2.5 6 0ZM5 3Q10 3.7 9 7.1Q7 8.3 4 5.3Z',W)});
-    E(q,0,-6.65,5,5.5,W);P(q,'M-5.5 1C-5.5 -6.5 5.5 -6.5 5.5 1Q5.5 5.1 0 7.3Q-5.5 5.1 -5.5 1Z',W);
+    pair(q,t=>{P(t,'M5 -3C7 -6 12 -4 12 .1Q12 2.5 6 0ZM5 3Q10 3.7 9 7.1Q7 8.3 4 5.3Z',piping)});
+    E(q,0,-6.65,5,5.5,piping);P(q,'M-5.5 1C-5.5 -6.5 5.5 -6.5 5.5 1Q5.5 5.1 0 7.3Q-5.5 5.1 -5.5 1Z',piping);
     S(q,'M0 -4.7L0 -1.5L-2.6 .2L-2.3 3L0 4.5L2.3 3L2.6 .2L0 -1.5M-2.6 .2L-5.5 -.4M2.6 .2L5.5 -.4M-2.3 3L-4 5M2.3 3L4 5',j,.84)
    }
    if(cut){
     S(b,'M12 -26Q30 -25 49 -29L49 -12Q34 -7 13 -7Z',stitch,1.8);
     const q=G(b,13,-48,1.55,1.55,-4);
-    S(q,'M0 0L1.5 0C5.7 0 5.7 6.6 1.5 6.6L0 6.6ZM10.4 .6C6.8 -1.7 4.5 2.3 8.5 3.2C12.5 4.5 10.5 8.4 6.2 6M12.4 0L17.2 0M14.8 .1L14.8 6.6',night,1.53);
-    P(q,'M14.9 .4L22 -2.4L20.2 4.1L17.9 2.1L20.5 -.9L17.1 1.4Z','#16795f')
+    S(q,'M0 0L1.5 0C5.7 0 5.7 6.6 1.5 6.6L0 6.6ZM10.4 .6C6.8 -1.7 4.5 2.3 8.5 3.2C12.5 4.5 10.5 8.4 6.2 6M12.4 0L17.2 0M14.8 .1L14.8 6.6',contrast,1.53);
+    P(q,'M14.9 .4L22 -2.4L20.2 4.1L17.9 2.1L20.5 -.9L17.1 1.4Z',accent)
    }
    if(ant){
     const q=G(b,-39,-36,1.78,1.78,-3);
-    S(q,'M0 10L4.4 .1L5.2 .1L8.1 10M1.7 6.9L7 6.9M16.9 1C11.5 -2 8.5 3.2 13.7 4.7C19.8 6.6 15.2 12.5 10.1 9.1M20 10L20 .1L26.4 .1M20 4.8L24.8 4.8',W,2.12);
-    arrow(G(q,28,1,.94),jade)
+    S(q,'M0 10L4.4 .1L5.2 .1L8.1 10M1.7 6.9L7 6.9M16.9 1C11.5 -2 8.5 3.2 13.7 4.7C19.8 6.6 15.2 12.5 10.1 9.1M20 10L20 .1L26.4 .1M20 4.8L24.8 4.8',contrast,2.12);
+    arrow(G(q,28,1,.94),accent)
    }
-   if(wild){bull(G(b,15,-48,1.35),jade,j);S(b,'M-5 14L5 14',jade,2.8)}
+   if(wild){bull(G(b,15,-48,1.35),accent,j);S(b,'M-5 14L5 14',accent,2.8)}
   }
  });
  // Cuffs and hands use the same wrist transform, including the front layer.
  for(const s of sides){
   for(const wrist of ['wrist','cuff','wristback','cuffback','nearHand']){
-   const q=wrist+s,trim=school||biz||pj?W:wild?jade:D(j,.17);
+   const q=wrist+s,trim=school||pj?piping:biz?W:wild?accent:D(j,.17);
    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
   }
@@ -180,13 +187,13 @@ export function dress(k,{root,group,path,oval,line}){
    if(cas){
     P(q,'M-55 163C-32 152 32 152 55 163Q58 176 46 175Q0 164 -46 175Q-58 176 -55 163Z',D(cap,.19));
     P(q,'M-55 163C-32 150 32 150 55 163Q58 173 46 172Q0 161 -46 172Q-58 173 -55 163Z',L(cap,.155));
-    letterF(G(q,-8,127,.54),W)
+    letterF(G(q,-8,127,.54),monogram)
    }else{
     P(q,'M-18 163C-17 141 17 141 18 163Z',D(cap,.35));
     P(q,'M-16 162C-15 143 15 143 16 162Z','#b4d9c9');
     R(q,-18,157,36,6,.9,D(cap,.24));R(q,-17,157,27,5,.65,L(cap,.12));R(q,8,156.5,3,6,1,D(cap,.42));
     for(const x of [-12,-7,-2,3])E(q,x,159.5,2.1,2.1,D(cap,.43));
-    arrow(G(q,-11,126,1.16),jade)
+    arrow(G(q,-11,126,1.16),accent)
    }
   }
  });
@@ -221,7 +228,7 @@ export function dress(k,{root,group,path,oval,line}){
     P(hold,'M-80 54Q-62 64 -38 66L-41 72Q-63 70 -82 59Z',W)
    }else if(!wild){
     // The single outside curve wraps from shoulder to elbow to grip.
-    if(cut)P(hold,'M16 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L15 5Z','#d6e0de');
+    if(cut)P(hold,'M16 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L15 5Z',white?'#d6e0de':D(j,.19));
     P(hold,'M16 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L15 5Z',light);
     P(hold,'M-72 48Q-66 70 -44 65L-42 72Q-71 78 -72 48Z',dark);
    }else{
@@ -230,7 +237,7 @@ export function dress(k,{root,group,path,oval,line}){
     if(wild){
      P(hold,'M-31 39Q-2 27 14 47L14 72Q-17 81 -43 70Z',light);
      P(anchored,'M-19 -16C33 -8 68 38 55 64Q45 84 11 70L9 37L-8 16Z',j);
-     S(anchored,'M42 40Q49 60 31 68',jade,3);
+     S(anchored,'M42 40Q49 60 31 68',accent,3);
     }
    }
   });
@@ -335,15 +342,35 @@ export function packWardrobe(ctx,base,createRiv){
  fs.writeFileSync('riv/base.riv',base);
  for(const [k,[key,label]] of outfits.entries()){
   if(!k){packed.push({key,label});continue}
-  root.groups=structuredClone(groups);root.shapes=structuredClone(shapes);root.animations=animations.map(c=>({...c,tracks:c.tracks.filter(t=>!t.target.startsWith('Belly#'))}));
-  dress(k,ctx);
-  const {bytes,warnings}=createRiv(root);
-  if(warnings.length)throw Error(warnings.join('\n'));
-  const file=Buffer.from(bytes);
-  const patch=diff(base,index,file);
-  console.log(label,bytes.length,patch.length);
-  fs.writeFileSync('riv/'+key+'.riv',bytes);
-  packed.push({key,label,patch:patch.toString('base64')});
+  const row=Math.min(k-1,3),hero=chosen[k-1],variants=[];
+  let reference;
+  for(const i of [hero,...colors[row].keys()]){
+   if(i===hero&&reference)continue;
+   root.groups=structuredClone(groups);
+   root.shapes=structuredClone(shapes);
+   root.animations=animations.map(c=>({...c,tracks:c.tracks.filter(t=>!t.target.startsWith('Belly#'))}));
+   dress(k,ctx,i);
+   const {bytes,warnings}=createRiv(root);
+   if(warnings.length)throw Error(warnings.join('\n'));
+   const file=Buffer.from(bytes),name=colors[row][i],id=slugs[name];
+   if(!reference)reference=file;
+   // All geometry, shape order and timelines remain identical within one family.
+   if(reference.length!==file.length)throw Error('Unexpected color layout: '+key+name);
+   const ranges=[];
+   for(let p=0;p<file.length;p++){
+    if(reference[p]===file[p])continue;
+    const start=p;
+    while(p+1<file.length&&reference[p+1]!==file[p+1])p++;
+    ranges.push(start,file.subarray(start,p+1).toString('hex'));
+   }
+   if(i!==hero&&!ranges.length)throw Error('Duplicate palette: '+key+name);
+   variants[i]={id,name,swatch:k===6&&i===10?'#f7f8f7':palette[row][0][i],ranges};
+   fs.writeFileSync('riv/'+key+'_'+id+'.riv',bytes);
+  }
+  const patch=diff(base,index,reference);
+  console.log(label,variants.length,reference.length,patch.length);
+  fs.writeFileSync('riv/'+key+'.riv',reference);
+  packed.push({key,label,hero,variants,patch:patch.toString('base64')});
  }
  return packed
 }
