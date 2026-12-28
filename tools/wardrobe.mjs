@@ -45,6 +45,8 @@ export function dress(k,{root,group,path,oval,line}){
   P(p,'M-.7 -.5Q.4 4 5.6 3Q10 1.8 14.4 3Q19.6 4 20.7 -.5Q22.1 5 16.4 6Q19 6.5 21.5 6Q20.8 9.5 16 9.3L14 15Q14 18 10 18Q6 18 6 15L4 9.3Q-.8 9.5 -1.5 6L3.6 6Q-2 5 -.7 -.5Z',c);
   pair(G(p,10,0),q=>{S(q,'M2.5 9L4.2 8',bg,1.35);E(q,1.65,14.4,1.2,1.55,bg)})
  }
+ // The white fabric needs a quiet edge against the player's pale canvas.
+ const fabricEdge={color:'#cad8d6',thickness:2.15,cap:'round',join:'round'};
  const sides=['L','R'];
  if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -56,6 +58,7 @@ export function dress(k,{root,group,path,oval,line}){
  });
  fill('silhouette',pants);
  for(const s of sides){
+  if(cut)for(const id of ['arm','forearm','armback'])byId(id+s).stroke=fabricEdge;
   fill('sidePlane'+s,D(pants,s==='L'?.19:.09));
   for(const pref of ['arm','forearm','armback'])fill(pref+s,pref==='armback'?dark:s==='L'?light:j);
  }
@@ -89,6 +92,7 @@ export function dress(k,{root,group,path,oval,line}){
   const b='torso';
   // Shoulder cover and front hem follow the same trunk pivot as both arms.
   P(b,'M-41 -110L41 -110Q84 -75 81 3Q81 16 65 18Q0 24 -65 18Q-81 17 -81 3Q-84 -75 -41 -110Z',dark);
+  if(cut)root.shapes.at(-1).stroke=fabricEdge;
   P(b,'M-31 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12Q-64 -68 -31 -108Z',j);
   if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
