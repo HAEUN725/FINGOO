@@ -40,7 +40,9 @@ const line=(id,parent,str,color,thickness)=>path(id,parent,str,null,{closed:fals
 const body='#aededb',deep='#52816e',eye='#23433e',peach='#dcc2ba';
 const sleeve=id=>id.startsWith('back')?'#98c3bd':body;
 const world=group('stage',undefined,306,0);
-oval('shadow',world,0,521,252,39,'#305544',{opacity:.1});
+// Broad ambient shadow and two small contact patches on the floor.
+oval('shadow',world,0,520,219,30,'#305c58',{opacity:.085});
+both((s,d)=>oval('contact'+s,world,34.125*d,518.7,53,7,'#2e5a57',{opacity:.046}));
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
 const parts={};
 const skin=(id,parent,color)=>parts[id]=path(id,parent,null,color);
@@ -74,29 +76,33 @@ both((s,d)=>{
 both(s=>armLayer(s));
 
 // The small, tapered contact plane follows the chin on bows and tilts.
-path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#255d64',{opacity:.08});
+path('chinContact',head,'M-54 7Q0 4 54 7C42 14 23 16 0 16C-23 16 -42 14 -54 7Z','#255d64',{opacity:.08});
 
 // Front elevation of the square illustrated base. The head, nose, belly
 // and space between the two hooves share the same neutral axis.
 const unit=1.95,midX=158,eyeY=193;
 const art=group('headArt',head,-midX*unit,-236*unit,{scaleX:unit,scaleY:unit});
-// Directional flat shading varies only the width of the bevel, keeping
-// the outline, face and eye spacing symmetric on the centre line.
-path('HeadShade',art,'M158 130C207 130 224 136 228 179C232 224 225 241 185 242Q158 243 131 242C91 241 84 224 88 179C92 136 109 130 158 130Z','#9bc1c0');
-path('Head',art,'M158 130C205 130 222 137 225 177L226 201C227 228 216 237 186 237L137 237C111 237 101 229 100 205L99 174C99 138 114 130 158 130Z','#adddd8');
+// Even cheek bevels on the front elevation. The lower plane is
+// slightly wider than the sides, with the same centre as the muzzle.
+path('HeadShade',art,'M158 130C207 130 224 136 228 179C232 224 225 241 185 242Q158 243 131 242C91 241 84 224 88 179C92 136 109 130 158 130Z','#9acbc8');
+path('Head',art,'M158 130C207 130 223 136 226 178C229 220 221 237 184 238Q158 239 132 238C95 237 87 220 90 178C93 136 109 130 158 130Z','#adddd8');
 // Reflect identical ears and horns through the centre. Keep both ear
 // rotations in local space so they twitch around their own roots.
 both((s,d)=>{
  const side=group('temple'+s,art,midX,0,{scaleX:-d});
- const pivot=group('earPivot'+s,side,-62,177);
- const ear=group('earArt'+s,pivot,-96,-177);
- path('ear'+s,ear,'M96 158Q85 164 62 181Q62 196 78 201Q92 205 97 197Q100 177 96 158Z','#aedbd7');
- path('earPink'+s,ear,'M62 181Q80 185 98 178Q99 196 94 199C83 206 63 199 62 181Z','#ecb7aa');
+ const pivot=group('earPivot'+s,side,-61,178);
+ const ear=group('earArt'+s,pivot,-97,-178);
+ path('ear'+s,ear,'M104 154C92 155 74 169 62 179Q59 181 61 185C67 203 91 207 104 195Z','#a4d6d2');
+ path('earPink'+s,ear,'M60.25 181Q77 185 99 176L104 195C91 207 67 203 61 185Q60 182.5 60.25 181Z','#ecb7aa');
  const horn=group('hornBase'+s,side,-158,0);
  path('hornEdge'+s,horn,'M98 165C81 163 69 157 72 139C74 125 88 108 107 99Q114 95 119 99Q123 102 118 109L111 121L126 134Q113 152 98 165Z','#ecd5ab');
  path('horn'+s,horn,'M98 164C85 160 73 156 75 141C77 124 92 108 109 98Q118 95 119 101C115 110 108 120 110 124L124 135Q112 152 98 164Z','#fcf0d9');
  path('hornTip'+s,horn,'M108 98C115 96 121 98 121 102Q121 105 112 116Q115 102 108 98Z','#f5e1b9');
 });
+// The cheek masks the moving ear roots. Horns stay in front.
+const earsBehind=root.shapes.filter(p=>/^ear(Pink)?[LR]$/.test(p.id));
+root.shapes=root.shapes.filter(p=>!earsBehind.includes(p));
+root.shapes.splice(root.shapes.findIndex(p=>p.id==='HeadShade'),0,...earsBehind);
 const eyes={L:[132,eyeY,5.9,12.2],R:[184,eyeY,5.9,12.2]};
 const cheeks={L:[116,212,7.8,5.6],R:[200,212,7.8,5.6]};
 const fx=x=>(x-midX)*unit,fy=y=>(y-eyeY)*unit;
@@ -269,6 +275,10 @@ function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
   const y=42-lower-flex*(hop?(d===hop?11:-2):d===1?7:3)-swing-30*(size-1);
   // Use the same ankle transform for the leg outline and the attached hoof.
   const p=(u,v)=>[d*(x+size*(u*Math.cos(a)+v*Math.sin(a))),y+size*(-u*Math.sin(a)+v*Math.cos(a))];
+  // Track the supporting foot, not the swinging foot or raised knee.
+  const drop=Math.max(0,57*air+swing+flex*(hop?(d===hop?11:-2):d===1?7:3));
+  const touch=sat(1-drop/18);
+  out['contact'+s]={x:d*x,opacity:.046*touch*touch*(3-2*touch),scaleX:.85+.15*touch};
   out['foot'+s]={x:d*x,y,rotation:-ang*d,scaleX:d*size,scaleY:size};
   const h=shift+Math.sin(lean*rad)*77;
   const neck=[h+48*d,-96],hip=[shift+(74+2*air)*d,-14-lower*.27],inner=[shift,22-.66*lower];
@@ -601,7 +611,7 @@ function pose(i,f,n){
  // Let cheeks follow the eyes into a smile and settle just after it.
  const cheekLift=i===0?hold(.18,.266,.505,.61):i===3?hold(.187,.257,.69,.78):i===4?hold(.286,.383,.64,.75):i===8?smile:i===9?cover:i>=12?Math.max(wink,smile):0;
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
- out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.1-.052*air};
+ out.shadow={x:shift*.43,scaleX:1-.12*air,scaleY:1-.08*air,opacity:.085-.047*air};
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
  bodyPose(out,lean,shift,lower,air,flight,leg,hop);
  both((s,d)=>{
@@ -706,7 +716,7 @@ function pose(i,f,n){
   arms[s]={a,b,gesture};
   // Pivot the existing ear artwork at its root, just inside the head.
   const earAngle=ears+(i===15?d*(-4*raise-5*beat):0);
-  out['earPivot'+s]={rotation:-earAngle};
+  arms[s].ear=-21*Math.tanh(earAngle/21);
   out['Cheek'+s]={y:fy(cheeks[s][1])-(i===3?8:5)*cheekLift,x:fx(cheeks[s][0])-d*1.6*cheekLift};
   // Use the existing lids and smile paths. Narrow before the change
   // of expression, then let the curved lid ease into its final height.
@@ -738,6 +748,10 @@ function frame(i,f,n){
  both(s=>{
   const at=k=>cycle.poses[(f+k+n)%n].arms[s];
   const {a,b,gesture}=arms[s];
+  // Ease the ear tip through the reversal without moving its root.
+  const ear='earPivot'+s;
+  const sample=j=>cycle.poses[(f+j+n)%n].arms[s].ear;
+  out[ear]={rotation:(sample(-3)+3*sample(-2)+4*sample(-1)+3*sample(0)+sample(1))/12};
   if(gesture){
    // Keep hand contacts exact. Let the elbow start to fold just before
    // the hands meet, including the release between consecutive claps.
