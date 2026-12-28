@@ -65,9 +65,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
  });
  fill('silhouette',pants);
  for(const s of sides){
-  if(cut)byId('forearm'+s).stroke=fabricEdge;
   fill('sidePlane'+s,D(pants,s==='L'?.19:.09));
-  for(const pref of ['arm','forearm','armback'])fill(pref+s,pref==='armback'?dark:pref==='arm'?j:s==='L'?light:j);
+  for(const pref of ['arm','forearm','armback'])fill(pref+s,pref==='armback'?dark:j);
  }
  root.shapes=root.shapes.filter(s=>!['Belly','bootL','bootR','soleL','soleR'].includes(s.id));
  slot('armL',()=>{
@@ -100,7 +99,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   // Shoulder cover and front hem follow the same trunk pivot as both arms.
   P(b,'M-41 -110L41 -110Q84 -75 81 3Q81 16 65 18Q0 24 -65 18Q-81 17 -81 3Q-84 -75 -41 -110Z',dark);
   if(cut)root.shapes.at(-1).stroke=fabricEdge;
-  P(b,'M-31 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12Q-64 -68 -31 -108Z',j);
+  P(b,'M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 -70 -74 -39 -108Z',j);
   if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
    const tie=school?['#ad4037','#b32b3f','#c83b36','#28604d','#9a6d41','#714f96','#722236','#df7383','#578ece','#323643','#aa8960'][i]:original?'#222328':D(j,white?.44:.37);

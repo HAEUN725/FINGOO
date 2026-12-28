@@ -38,7 +38,7 @@ const oval=(id,parent,x,y,w,h,color,props={})=>root.shapes.push({id,parent,x,y,w
 const line=(id,parent,str,color,thickness)=>path(id,parent,str,null,{closed:false,stroke:{color,thickness,cap:'round',join:'round'}});
 // The front view uses one color for both arms. Only the receding layer is darker.
 const body='#aededb',deep='#52816e',eye='#23433e',peach='#dcc2ba';
-const sleeve=id=>id.startsWith('back')?'#98c3bd':'#aee0db';
+const sleeve=id=>id.startsWith('back')?'#98c3bd':body;
 const world=group('stage',undefined,306,0);
 oval('shadow',world,0,521,252,39,'#305544',{opacity:.1});
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
@@ -62,8 +62,8 @@ function armLayer(id){
 }
 both(s=>armLayer('back'+s));
 skin('silhouette',base,body);
-both(s=>skin('sidePlane'+s,base,s==='L'?'#9bc1c0':'#a1cbc8'));
-skin('Belly',base,'#cee9e2');
+both(s=>skin('sidePlane'+s,base,s==='L'?'#99cdc9':'#a2d4d0'));
+skin('Belly',base,'#bfe7e2');
 both((s,d)=>{
  const foot=group('foot'+s,base,d*34.125,42,{scaleX:d});
  path('boot'+s,foot,'M-28.275 -1.5Q0 .45 28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L-8.775 30Q-28.275 30 -28.275 10.5Z',deep);
@@ -74,7 +74,7 @@ both((s,d)=>{
 both(s=>armLayer(s));
 
 // The small, tapered contact plane follows the chin on bows and tilts.
-path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#255d64',{opacity:.13});
+path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#255d64',{opacity:.08});
 
 // Front elevation of the square illustrated base. The head, nose, belly
 // and space between the two hooves share the same neutral axis.
@@ -152,8 +152,8 @@ function arm(out,s,angle,bend,gesture,lift){
  // One shoulder seat per side in torso space. Keep the hidden return
  // inside the chest instead of sliding it across the moving leg contour.
  const open=sat((angle-15)/48),u=open*open*(3-2*open);
- const x=46+12*u,y=-73+22*u;
- const handle=[x+9+9*u,y+13-21*u];
+ const x=39+5*u,y=-79+27*u;
+ const handle=[x+21+9*u,y+16-23*u];
  const grip=Math.min(17+2*lift,Math.hypot(mid[0]-x,mid[1]-y)*(.39+.05*lift));
  const inner=[...add(mid,axis,-grip),...handle,x,y];
  const cap=[x-3,y-10,46,-95,...top];
@@ -227,13 +227,19 @@ function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0
  // The round elbow and both edges of the sleeve share the exact same
  // basis as the cuff. A short overlap hides the upper arm under the cheek.
  const c=add(wrist,axis,-projected);
+ // As the forearm crosses the chin the inside edge tucks into the
+ // shoulder. Keep the cuff and hand on their original rigid transform.
+ const seat=h*h*(3-2*h);
  const p=add(c,normal,r),m=add(c,normal,-r);
+ p[0]-=6*seat+3; p[1]+=6*seat;
+ m[0]-=3*seat; m[1]+=14*seat;
+ const back=add(m,axis,-4*r/3),under=add(p,axis,-4*r/3);
  const forearm=[p,
   [...add(p,axis,projected/3),...add(plus,axis,-projected/3),...plus],seam,
   [...add(minus,axis,-projected/3),...add(m,axis,projected/3),...m],
-  [...add(m,axis,-4*r/3),...add(p,axis,-4*r/3),...p]];
+  [back[0]-9*seat,back[1]+4*seat,under[0]-12*seat,under[1]-4*seat,...p]];
  if(ready===1){
-  const [x,y]=center;
+  const x=center[0]-4*seat,y=center[1]+12*seat;
   // Close the upper sleeve inside the elbow instead of dragging it up
   // to the wrist. Keep its shoulder planted under the chin.
   outline[1]=[76,-96,x+r,y-16,x+r,y];
@@ -288,19 +294,30 @@ function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
  const z=lower*.58;
  both((s,d)=>{
   const edge=d===1?right:left,[x,y]=edge[2].slice(-2);
-  // The left plane catches less light. Both seams follow the ankle.
-  const w=s==='L'?19:8;
-  draw(out,'sidePlane'+s,[...edge.slice(0,3),
-   [x-w*d/3,y+1,x-w*d*2/3,y+1,x-w*d,y],
-   [x-(w-9)*d,y-33,shift+(77-w)*d,-50,center+(48-w)*d,-95],
-   [center+(48-w*.66)*d,-96,center+(48-w*.33)*d,-96,...edge[0]]]);
+  // Begin the side shade below the shoulder. Use the lower section
+  // of the same body curve so no dark stripe cuts through the arm.
+  const w=s==='L'?15:8;
+  const t=.53;
+  const lerp=(a,b)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const [a,b,c,e,f,g]=edge[1],q=[f,g],p=[a,b],r=[c,e];
+  const end=lerp(r,q),middle=lerp(lerp(p,r),end);
+  const start=lerp(lerp(lerp(edge[0],p),lerp(p,r)),middle);
+  // Match the inside edge to the moving hip and ankle, even on one leg.
+  const ix=f-w*d,iy=g;
+  const [ax,ay,bx,by]=edge[2];
+  draw(out,'sidePlane'+s,[start,[...middle,...end,...q],edge[2],
+   [x-w*d/3,y+.5,x-w*d*2/3,y+.5,x-w*d,y],
+   [bx-w*d,by,ax-w*d,ay,ix,iy],
+   [ix-(ax-f)*.6,iy-12,start[0]+(middle[0]-start[0])*.52,start[1]+(middle[1]-start[1])*.52,...start]]);
  });
- draw(out,'Belly',[[center-28,-95],
-   [center-44,-69,shift-53,-39,shift-51,-12-z*.52],
-   [shift-49,9-z,shift-29,17-z,shift,17-z],
-   [shift+29,17-z,shift+49,9-z,shift+51,-12-z*.52],
-   [shift+53,-39,center+44,-69,center+28,-95],
-   [center+14,-96,center-14,-96,center-28,-95]]);
+ // Leave a band of mint around the belly, including on the downbeat.
+ const bottom=9-z;
+ draw(out,'Belly',[[center-23,-95],
+   [center-35,-74,shift-45,-46,shift-45,-24-z*.55],
+   [shift-45,-1-z,shift-26,bottom,shift,bottom],
+   [shift+26,bottom,shift+45,-1-z,shift+45,-24-z*.55],
+   [shift+45,-46,center+35,-74,center+23,-95],
+   [center+12,-96,center-12,-96,center-23,-95]]);
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
              ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144],
