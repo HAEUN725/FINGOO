@@ -12,7 +12,7 @@ const palette=[
 const chosen=[2,1,8,2,3,10,0,0];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
 export const outfits=[['base','기본'],['school','교복'],['finance','금융인'],['pajamas','잠옷'],['casual','캐주얼'],['turtle','거북이'],['cut','칼손절러'],['ant','개미 투자자'],['beast','야수 트레이더']];
-const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#467b67';
+const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
 const carry=new Set([0,1,5,6,7,12,13,14,15,18,19,22,24,25]);
@@ -125,7 +125,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   }else{
    P(b,'M-80 0Q0 11 80 0L79 9Q78 19 60 19Q0 24 -60 19Q-79 18 -80 8Z',D(j,.1));
    S(b,'M-78 2Q0 12 78 2',D(j,.21),2);
-   P(b,'M-51 -91L51 -91L0 -55Z','#a5cebd');
+   P(b,'M-51 -91L51 -91L0 -55Z','#aededb');
    pair(b,q=>{
     P(q,'M0 -55Q23 -69 52 -67Q67 -66 60 -89L30 -87Z',dark);
     P(q,'M0 -58Q18 -73 51 -73Q63 -73 60 -88L31 -87Z',L(j,.12));
@@ -185,7 +185,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   if(pj){
    P(q,'M-54 147C-43 126 -21 108 4 108Q47 108 63 160L51 164Q35 136 -54 147Z',cap);
    P(q,'M11 112Q29 123 36 143L23 140Q24 125 11 112Z',D(cap,.14));
-   P(q,'M-52 147C-32 133 29 133 49 144Q56 153 52 164Q0 154 -52 164Q-57 157 -52 147Z','#9ac9b6');
+   P(q,'M-52 147C-32 133 29 133 49 144Q56 153 52 164Q0 154 -52 164Q-57 157 -52 147Z','#a1cbc8');
    P(q,'M-52 145C-32 131 29 131 49 142Q56 151 52 162Q0 152 -52 162Q-57 155 -52 145Z','#f3dfc7');
    P(q,'M-52 143C-32 129 29 129 49 140Q56 149 52 159Q0 149 -52 159Q-57 153 -52 143Z','#fff6e3');
   }else{
@@ -194,7 +194,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
     P(q,'M-39 149Q-74 148 -87 170Q-81 175 -64 170L-37 168Z',L(cap,.05));
    }
    E(q,0,115,11,7,D(cap,.11));
-   P(q,'M-65 164Q0 142 65 164L66 173Q0 157 -66 173Z','#93c3b1');
+   P(q,'M-65 164Q0 142 65 164L66 173Q0 157 -66 173Z','#9bc1c0');
    P(q,'M-66 168Q-65 116 0 115Q65 116 66 168Q0 155 -66 168Z',cap);
    P(q,'M-66 168Q-65 116 0 115Q-34 122 -42 164Z',D(cap,.135));
    pair(q,u=>S(u,'M2 116Q30 121 37 161',D(cap,.17),1));
@@ -204,7 +204,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
     letterF(G(q,-8,127,.54),monogram)
    }else{
     P(q,'M-18 163C-17 141 17 141 18 163Z',D(cap,.35));
-    P(q,'M-16 162C-15 143 15 143 16 162Z','#b4d9c9');
+    P(q,'M-16 162C-15 143 15 143 16 162Z','#adddd8');
     R(q,-18,157,36,6,.9,D(cap,.24));R(q,-17,157,27,5,.65,L(cap,.12));R(q,8,156.5,3,6,1,D(cap,.42));
     for(const x of [-12,-7,-2,3])E(q,x,159.5,2.1,2.1,D(cap,.43));
     arrow(G(q,-11,126,1.16),accent)
@@ -293,7 +293,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
     if(held){P(t,'M-13 -11C-4 -17 13 -8 14 3C15 15 -3 19 -14 9Q-22 0 -13 -11Z',green)}
    }
   }
-  if(!biz)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#386852');
+  if(!biz)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#426e5b');
   item(hand,true);
   if(k>=5&&!wild){
    P(hand,'M-34 -8Q-31 -19 -12 -16L-7 14Q-36 20 -34 -8Z',light);

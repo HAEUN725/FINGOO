@@ -37,8 +37,8 @@ function path(id,parent,data,color,props={}){
 const oval=(id,parent,x,y,w,h,color,props={})=>root.shapes.push({id,parent,x,y,width:w,height:h,type:'ellipse',fill:{color},...props});
 const line=(id,parent,str,color,thickness)=>path(id,parent,str,null,{closed:false,stroke:{color,thickness,cap:'round',join:'round'}});
 // The front view uses one color for both arms. Only the receding layer is darker.
-const body='#a5cebd',deep='#467b67',eye='#1a493d',peach='#edc0b5';
-const sleeve=id=>id.startsWith('back')?'#8ebca9':'#abd6c2';
+const body='#aededb',deep='#52816e',eye='#23433e',peach='#dcc2ba';
+const sleeve=id=>id.startsWith('back')?'#98c3bd':'#aee0db';
 const world=group('stage',undefined,306,0);
 oval('shadow',world,0,521,252,39,'#305544',{opacity:.1});
 const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('head',trunk,0,-92),face=group('face',head,0,-68);
@@ -62,19 +62,19 @@ function armLayer(id){
 }
 both(s=>armLayer('back'+s));
 skin('silhouette',base,body);
-both(s=>skin('sidePlane'+s,base,s==='L'?'#93c3b1':'#9ac9b6'));
-skin('Belly',base,'#c1e5d4');
+both(s=>skin('sidePlane'+s,base,s==='L'?'#9bc1c0':'#a1cbc8'));
+skin('Belly',base,'#cee9e2');
 both((s,d)=>{
  const foot=group('foot'+s,base,d*34.125,42,{scaleX:d});
  path('boot'+s,foot,'M-28.275 -1.5Q0 .45 28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L-8.775 30Q-28.275 30 -28.275 10.5Z',deep);
  // Match the small shaded side of the hoof to the moving leg.
  const rim=group('hoofRim'+s,foot,0,0,{scaleX:-d});
- path('sole'+s,rim,'M28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L4 30Q16 27 16 12L16 -0.84Z','#3c705e');
+ path('sole'+s,rim,'M28.275 -1.5L28.275 10.5Q28.275 30 8.775 30L4 30Q16 27 16 12L16 -0.84Z','#467461');
 });
 both(s=>armLayer(s));
 
 // The small, tapered contact plane follows the chin on bows and tilts.
-path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#366e5c',{opacity:.13});
+path('chinContact',head,'M-55 6Q0 2 55 6C47 15 20 18 0 18C-20 18 -47 15 -55 6Z','#255d64',{opacity:.13});
 
 // Front elevation of the square illustrated base. The head, nose, belly
 // and space between the two hooves share the same neutral axis.
@@ -82,20 +82,20 @@ const unit=1.95,midX=158,eyeY=193;
 const art=group('headArt',head,-midX*unit,-236*unit,{scaleX:unit,scaleY:unit});
 // Directional flat shading varies only the width of the bevel, keeping
 // the outline, face and eye spacing symmetric on the centre line.
-path('HeadShade',art,'M158 130C207 130 224 136 228 179C232 224 225 241 185 242Q158 243 131 242C91 241 84 224 88 179C92 136 109 130 158 130Z','#93c3b1');
-path('Head',art,'M158 130C205 130 222 137 225 177L226 201C227 228 216 237 186 237L137 237C111 237 101 229 100 205L99 174C99 138 114 130 158 130Z','#b4d9c9');
+path('HeadShade',art,'M158 130C207 130 224 136 228 179C232 224 225 241 185 242Q158 243 131 242C91 241 84 224 88 179C92 136 109 130 158 130Z','#9bc1c0');
+path('Head',art,'M158 130C205 130 222 137 225 177L226 201C227 228 216 237 186 237L137 237C111 237 101 229 100 205L99 174C99 138 114 130 158 130Z','#adddd8');
 // Reflect identical ears and horns through the centre. Keep both ear
 // rotations in local space so they twitch around their own roots.
 both((s,d)=>{
  const side=group('temple'+s,art,midX,0,{scaleX:-d});
  const pivot=group('earPivot'+s,side,-62,177);
  const ear=group('earArt'+s,pivot,-96,-177);
- path('ear'+s,ear,'M96 158Q85 164 62 181Q62 196 78 201Q92 205 97 197Q100 177 96 158Z','#a3cebb');
- path('earPink'+s,ear,'M62 181Q80 185 98 178Q99 196 94 199C83 206 63 199 62 181Z','#f8b6aa');
+ path('ear'+s,ear,'M96 158Q85 164 62 181Q62 196 78 201Q92 205 97 197Q100 177 96 158Z','#aedbd7');
+ path('earPink'+s,ear,'M62 181Q80 185 98 178Q99 196 94 199C83 206 63 199 62 181Z','#ecb7aa');
  const horn=group('hornBase'+s,side,-158,0);
- path('hornEdge'+s,horn,'M98 165C81 163 69 157 72 139C74 125 88 108 107 99Q114 95 119 99Q123 102 118 109L111 121L126 134Q113 152 98 165Z','#e5d3aa');
- path('horn'+s,horn,'M98 164C85 160 73 156 75 141C77 124 92 108 109 98Q118 95 119 101C115 110 108 120 110 124L124 135Q112 152 98 164Z','#fff2d9');
- path('hornTip'+s,horn,'M108 98C115 96 121 98 121 102Q121 105 112 116Q115 102 108 98Z','#f4d689');
+ path('hornEdge'+s,horn,'M98 165C81 163 69 157 72 139C74 125 88 108 107 99Q114 95 119 99Q123 102 118 109L111 121L126 134Q113 152 98 165Z','#ecd5ab');
+ path('horn'+s,horn,'M98 164C85 160 73 156 75 141C77 124 92 108 109 98Q118 95 119 101C115 110 108 120 110 124L124 135Q112 152 98 164Z','#fcf0d9');
+ path('hornTip'+s,horn,'M108 98C115 96 121 98 121 102Q121 105 112 116Q115 102 108 98Z','#f5e1b9');
 });
 const eyes={L:[132,eyeY,5.9,12.2],R:[184,eyeY,5.9,12.2]};
 const cheeks={L:[116,212,7.8,5.6],R:[200,212,7.8,5.6]};
@@ -111,9 +111,9 @@ both((s,d)=>{
 });
 const nose=group('muzzle',face,0,-eyeY*unit,{scaleX:unit,scaleY:unit});
 // The nose projects just beyond the flat face, with a narrow underside.
-path('nosePlane',nose,'M-26.5 216Q-26.5 228 -12 229L14 229Q24 229 26 219Q25 234 11 234L-12 234Q-28 234 -26.5 216Z','#9ac9b6');
-path('Muzzle',nose,'M0 197C18 197 26.5 205 26.5 218Q26.5 232 13 232L-13 232Q-26.5 232 -26.5 218C-26.5 205 -18 197 0 197Z','#fff3dc');
-both((s,d)=>oval('nose'+s,nose,d*9.25,213,6.3,6.8,'#996f3f'));
+path('nosePlane',nose,'M-26.5 216Q-26.5 228 -12 229L14 229Q24 229 26 219Q25 234 11 234L-12 234Q-28 234 -26.5 216Z','#a1cbc8');
+path('Muzzle',nose,'M0 197C18 197 26.5 205 26.5 218Q26.5 232 13 232L-13 232Q-26.5 232 -26.5 218C-26.5 205 -18 197 0 197Z','#fdf1da');
+both((s,d)=>oval('nose'+s,nose,d*9.25,213,6.3,6.8,'#927047'));
 // In the peek pose the same hooves pass in front of the cheeks.
 both((s,d)=>{
  const side=group('peekSide'+s,trunk,0,0,{scaleX:d,opacity:0});
