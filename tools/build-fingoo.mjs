@@ -45,13 +45,13 @@ const base=group('pelvis',world,0,447),trunk=group('torso',base),head=group('hea
 const parts={};
 const skin=(id,parent,color)=>parts[id]=path(id,parent,null,color);
 const hoofPath='M-22.5 -2.8Q0 1 22.5 -2.8C23.5 16 14 27 -1 27C-17 27 -24 21 -22.5 -1Z';
-// In a front view, the receding hand passes behind the hip. Both layers
-// share a single joint solution and change depth while clear of the body.
 // Mirrored in local torso coordinates. The cuff is a child of the elbow.
 const joint=[75.5,-80],upperLen=36,lowerLen=35,halfWidth=22.5;
 function armLayer(id){
  const side=group('armSide'+id,trunk,0,0,{scaleX:id.endsWith('R')?1:-1});
  skin('arm'+id,side,sleeve(id));
+ // Only an outline behind the jacket is needed for pale fabric.
+ if(id.startsWith('back'))return;
  const hoof=group('wrist'+id,side);
  path('palm'+id,hoof,hoofPath,deep);
  const pivot=group('pivot'+id,side,...joint);
@@ -137,7 +137,7 @@ const tan=a=>[Math.sin(a),Math.cos(a)],norm=a=>[Math.cos(a),-Math.sin(a)];
 // Solve the same shoulder and elbow transforms used by the Rive hierarchy.
 // Only the short join under the chin is skinned. The forearm and its hoof
 // rotate as one piece. Front-facing folds use the foreshortened drawing.
-function arm(out,s,angle,bend,depth,gesture,lift,flank){
+function arm(out,s,angle,bend,gesture,lift){
  const axis=tan((angle+bend)*rad),normal=norm((angle+bend)*rad);
  // A small upward shoulder roll shares one origin with the rigid chain.
  const shoulder=[joint[0]+.65*lift,joint[1]-2.1*lift];
@@ -147,30 +147,16 @@ function arm(out,s,angle,bend,depth,gesture,lift,flank){
  const r=halfWidth;
  const top=[48,-108],outer=edge(r),mid=edge(-r);
  const rise=sat((angle-23)/55),blend=rise*rise*(3-2*rise);
- const mix=(x,y)=>x+(y-x)*blend;
+
  const topOuter=[79+2*blend+1.5*lift,-90-12*blend-2*lift,...add(outer,axis,-15-2*lift),...outer];
- // Ease the inner sleeve onto the moving flank with a shared tangent.
- // For lowered arms keep the underarm hidden inside the torso.
- let x=mix(32,66.6),y=mix(-91,-18);
- let handle=[mix(x+17,66),mix(y+21,y-21)];
- if(flank&&angle>32){
-  const t=.72+.08*blend,u=1-t;
-  const [x0,y0]=flank[0],[x1,y1,x2,y2,x3,y3]=flank[1];
-  const cubic=(a,b,c,d)=>u**3*a+3*t*u*u*b+3*t*t*u*c+t**3*d;
-  const slope=(a,b,c,d)=>u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
-  const theta=out.torso.rotation*rad,co=Math.cos(theta),sn=Math.sin(theta);
-  const local=(dx,dy)=>[(s==='R'?1:-1)*(co*dx+sn*dy),co*dy-sn*dx];
-  const join=local(cubic(x0,x1,x2,x3)-out.torso.x,cubic(y0,y1,y2,y3));
-  const dir=local(slope(x0,x1,x2,x3),slope(y0,y1,y2,y3));
-  const incoming=add(join,dir,-(10+10*blend)/Math.hypot(...dir));
-  const w=sat((angle-32)/18),weight=w*w*(3-2*w);
-  const ease=(a,b)=>a+(b-a)*weight;
-  x=ease(x,join[0]);y=ease(y,join[1]);
-  handle=handle.map((v,k)=>ease(v,incoming[k]));
- }
+ // One shoulder seat per side in torso space. Keep the hidden return
+ // inside the chest instead of sliding it across the moving leg contour.
+ const open=sat((angle-15)/48),u=open*open*(3-2*open);
+ const x=46+12*u,y=-73+22*u;
+ const handle=[x+9+9*u,y+13-21*u];
  const grip=Math.min(17+2*lift,Math.hypot(mid[0]-x,mid[1]-y)*(.39+.05*lift));
  const inner=[...add(mid,axis,-grip),...handle,x,y];
- const cap=[mix(x-2,63),mix(y-14,-46),49,-99,...top];
+ const cap=[x-3,y-10,46,-95,...top];
  // Extend the outline to the rigid wrist. The hoof covers the join.
  const len=lowerLen;
  const at=(u,w)=>add(edge(w),axis,u*len);
@@ -180,14 +166,13 @@ function arm(out,s,angle,bend,depth,gesture,lift,flank){
  const pose=gesture&&bentArm(contour,wrist,-(angle+bend)*rad,gesture);
  draw(out,'arm'+s,pose?.outline??contour);
  draw(out,'armback'+s,contour);
- // Switch depth only while the walking hand is clear of the flank.
- const behind=depth<-.53;
- out['armSide'+s]={opacity:behind?0:1};
- out['armSideback'+s]={opacity:behind?1:0};
- out['pivotback'+s]=out['pivot'+s]={x:shoulder[0],y:shoulder[1],rotation:-angle,opacity:gesture?0:1};
- out['hingeback'+s]=out['hinge'+s]={rotation:-bend};
+ // Keep the sleeve on the same layer throughout the stride.
+ out['armSide'+s]={opacity:1};
+ out['armSideback'+s]={opacity:0};
+ out['pivot'+s]={x:shoulder[0],y:shoulder[1],rotation:-angle,opacity:gesture?0:1};
+ out['hinge'+s]={rotation:-bend};
  const hand=pose?.hand??{x:0,y:0,rotation:0,scaleX:1,scaleY:1};
- out['wristback'+s]=out['wrist'+s]={...hand,opacity:pose&&!pose.front?1:0};
+ out['wrist'+s]={...hand,opacity:pose&&!pose.front?1:0};
  out['peekSide'+s]={opacity:pose?.front?1:0};
  if(gesture?.peekPose){
   draw(out,'forearm'+s,pose.forearm);
@@ -313,8 +298,6 @@ function bodyPose(out,lean,shift,lower,air,flight,walk,hop=0){
    [shift+29,17-z,shift+49,9-z,shift+51,-12-z*.52],
    [shift+53,-39,center+44,-69,center+28,-95],
    [center+14,-96,center-14,-96,center-28,-95]]);
- // Share each side's actual neck-to-hip curve with its sleeve.
- return {R:right,L:left};
 }
 const clips=[['손 흔들기',180],['갸우뚱',216],['꾸벅 인사',180],['만세',156],['두 손 모으기',192],
              ['끄덕끄덕',138],['두리번두리번',216],['제자리 걷기',144],
@@ -409,10 +392,10 @@ function pose(i,f,n){
   const depth=-.088*reach;
   const roll=2.1*lift-4.8*reach;
   const inset=2.2*lift+1.65*reach;
-  // Offset the peaks of the foot, opposite shoulder and hand. None
-  // of them eases back to the standing pose between cycles.
+  // Offset the peaks of the foot and opposite shoulder. Neither
+  // eases back to the standing pose between cycles.
   walk={side,clearance,depth,roll,inset,
-        arm:Math.sin(theta-.64),hand:Math.sin(theta-.86)};
+        arm:Math.sin(theta-.64)};
   shift=-6.3*Math.sin(theta+.14);
   lean=-.87*Math.sin(theta+.09);
   headAngle=.62*Math.sin(theta-.28);
@@ -600,7 +583,7 @@ function pose(i,f,n){
  const glance=i===1?hold(.042,.149,.338,.491)-hold(.49,.565,.73,.902):-1.45*look;
  out.shadow={scaleX:1-.18*air,scaleY:1-.17*air,opacity:.1-.052*air};
  const leg=i===11?{side:1,clearance:24*balance,depth:0,roll:19*balance+4*wobble,inset:-11*balance}:step||walk;
- const flanks=bodyPose(out,lean,shift,lower,air,flight,leg,hop);
+ bodyPose(out,lean,shift,lower,air,flight,leg,hop);
  both((s,d)=>{
   let a=21.7,b=-5,gesture;
   if(i===0&&d===1){
@@ -700,7 +683,7 @@ function pose(i,f,n){
   }else if(i===27){
    a+=42*raise;b+=13*raise;
   }
-  arms[s]={a,b,flank:flanks[s],depth:walk?-d*walk.hand:0,gesture};
+  arms[s]={a,b,gesture};
   // Pivot the existing ear artwork at its root, just inside the head.
   const earAngle=ears+(i===15?d*(-4*raise-5*beat):0);
   out['earPivot'+s]={rotation:-earAngle};
@@ -730,13 +713,13 @@ function frame(i,f,n){
  const {out,arms}=cycle.poses[f];
  both(s=>{
   const at=k=>cycle.poses[(f+k+n)%n].arms[s];
-  const {a,b,depth,gesture}=arms[s];
+  const {a,b,gesture}=arms[s];
   if(gesture){
    // Keep hand contacts exact. Let the elbow start to fold just before
    // the hands meet, including the release between consecutive claps.
    const fold={...gesture};
    if(!fold.peekPose)fold.follow=.55*gesture.follow+.45*at(2).gesture.follow;
-   arm(out,s,a,b,depth,fold,0);
+   arm(out,s,a,b,fold,0);
    return;
   }
   const avg=(key,k)=>(at(k-2)[key]+4*at(k-1)[key]+6*at(k)[key]+4*at(k+1)[key]+at(k+2)[key])/16;
@@ -747,7 +730,7 @@ function frame(i,f,n){
   const shoulder=upper+lead;
   const bend=avg('b',-2)+lag;
   const rise=sat((shoulder-23)/70);
-  arm(out,s,shoulder,bend,depth,null,rise*rise*(3-2*rise),arms[s].flank);
+  arm(out,s,shoulder,bend,null,rise*rise*(3-2*rise));
  });
  return out;
 }
@@ -755,8 +738,8 @@ for(const [id,props] of Object.entries(frame(0,0,180)))if(!id.includes('#p'))Obj
 for(const [i,[name,duration]] of clips.entries()){
  const tracks=[],frames=Array.from({length:duration+1},(_,f)=>frame(i,f,duration));
  for(const [target,fields] of Object.entries(frames[0])){
-  // The rear arm layer is only used in the walking cycle.
-  if(i!==7 && /^(armback|wristback|pivotback|hingeback)/.test(target))continue;
+  // Reserve the rear path for a garment silhouette, never a second hand.
+  if(/^(armback)/.test(target))continue;
   // Forearm paths are emitted only for gestures that cross the face.
   for(const property of Object.keys(fields)){
    let keys=frames.map((k,frame)=>({frame,value:R(k[target][property])}));

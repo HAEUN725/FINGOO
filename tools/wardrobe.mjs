@@ -65,9 +65,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
  });
  fill('silhouette',pants);
  for(const s of sides){
-  if(cut)for(const id of ['arm','forearm','armback'])byId(id+s).stroke=fabricEdge;
+  if(cut)byId('forearm'+s).stroke=fabricEdge;
   fill('sidePlane'+s,D(pants,s==='L'?.19:.09));
-  for(const pref of ['arm','forearm','armback'])fill(pref+s,pref==='armback'?dark:s==='L'?light:j);
+  for(const pref of ['arm','forearm','armback'])fill(pref+s,pref==='armback'?dark:pref==='arm'?j:s==='L'?light:j);
  }
  root.shapes=root.shapes.filter(s=>!['Belly','bootL','bootR','soleL','soleR'].includes(s.id));
  slot('armL',()=>{
@@ -157,9 +157,23 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    if(wild){bull(G(b,15,-48,1.35),accent,j);S(b,'M-5 14L5 14',accent,2.8)}
   }
  });
+ // Outline only the part of a pale sleeve visible outside the jacket.
+ // Reuse the rear path under the torso, with no palm or cuff attached.
+ if(cut){
+  for(const s of sides){
+   const rear=byId('armback'+s);
+   rear.stroke=fabricEdge;
+   rear.fill={color:j};
+   rear.points=structuredClone(byId('arm'+s).points);
+  }
+  root.animations=root.animations.map(c=>({...c,tracks:[
+   ...c.tracks.map(t=>t.target.startsWith('armSideback')&&t.property==='opacity'?{...t,keyframes:[{frame:0,value:1}]}:t),
+   ...c.tracks.filter(t=>/^arm[LR]#p/.test(t.target)).map(t=>({...t,target:t.target.replace('arm','armback')}))
+  ]}));
+ }
  // Cuffs and hands use the same wrist transform, including the front layer.
  for(const s of sides){
-  for(const wrist of ['wrist','cuff','wristback','cuffback','nearHand']){
+  for(const wrist of ['wrist','cuff','nearHand']){
    const q=wrist+s,trim=school||pj?piping:biz?W:wild?accent:D(j,.17);
    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
@@ -224,15 +238,15 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   const anchored=group('support','torso',54,-84);
   slot('chinContact',()=>{
    if(biz){
-    P(hold,'M21 -13Q-54 -5 -84 64L-43 77Q-17 28 32 7Z',light);
+    P(hold,'M21 -13Q-54 -5 -84 64L-43 77Q-17 28 32 7Z',j);
     P(hold,'M-80 54Q-62 64 -38 66L-41 72Q-63 70 -82 59Z',W)
    }else if(!wild){
     // The single outside curve wraps from shoulder to elbow to grip.
     if(cut)P(hold,'M16 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L15 5Z',white?'#d6e0de':D(j,.19));
-    P(hold,'M16 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L15 5Z',light);
+    P(hold,'M16 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L15 5Z',j);
     P(hold,'M-72 48Q-66 70 -44 65L-42 72Q-71 78 -72 48Z',dark);
    }else{
-    P(hold,'M19 -16C-33 -8 -68 38 -55 64Q-45 84 -11 70L-9 37L8 16Z',light);
+    P(hold,'M19 -16C-33 -8 -68 38 -55 64Q-45 84 -11 70L-9 37L8 16Z',j);
     P(hold,'M-56 51Q-44 71 -15 60L-11 70Q-58 86 -56 51Z',dark);
     if(wild){
      P(hold,'M-31 39Q-2 27 14 47L14 72Q-17 81 -43 70Z',light);
