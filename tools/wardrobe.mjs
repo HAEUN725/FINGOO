@@ -15,8 +15,8 @@ export const outfits=[['base','기본'],['school','교복'],['finance','금융�
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#467b67';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
-const carry=new Set([0,1,5,6,7,12,13,14,15,19,22,24,25]);
-const two=new Set([1,5,6,7,12,14,15,22]);
+const carry=new Set([0,1,5,6,7,12,13,14,15,18,19,22,24,25]);
+const two=new Set([1,5,6,7,12,14,15,18,22]);
 export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
  const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
@@ -288,6 +288,105 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   }
   if(wild){const supportPalm=group('supportPalm','torso');P(supportPalm,'M54 -27Q68 -39 81 -33Q86 -18 70 -13Q52 -11 54 -27Z',green)}
   E(floor,0,1,wild?152:biz?114:90,13,'#e4eae7');item(floor,false);
+  // Solve in torso space. The existing cuff, grip and prop keep their own
+  // local artwork. The jacket's shoulder stays planted under the chin.
+  const sleeves=root.shapes.filter(s=>s.parent===hold||s.parent===anchored);
+  function carryPose(dance,u){
+   const a=4*Math.PI*u,s=Math.sin(a-(dance?.18:.64));
+   const h=Math.sin(a-(dance?.43:.86));
+   const rebound=Math.cos(2*a-(dance?.81:1.06));
+   const pitch=Math.sin(a-(dance?.65:1.17));
+   const pulse=.5*(1-Math.cos(2*a-(dance?.38:.55)));
+   const accent=1+.075*Math.sin(a/2);
+   const lean=dance?3.4*Math.sin(a+.04):-.87*Math.sin(a+.09);
+   // In the walk the opposite foot leads the hand. In the dance the free
+   // arm rises as the occupied elbow folds down and in, then opens out.
+   let x,y,rot;
+   if(wild){
+    // Both grips share one rigid plane. Shift its centre only a little
+    // relative to the chest so the far hand stays under the keyboard.
+    x=dance?-9.4*h:4.8*h;
+    y=dance?2.7*rebound-1.6*h:1.9*rebound;
+    rot=(dance?-5.2:2.1)*pitch-.68*lean;
+   }else if(biz){
+    x=dance?-8+18*h*accent:15*h+2*h*h;
+    y=dance?-5+10*h*accent-3*h*h+2*rebound:-1-4.8*h-5.2*h*h+1.75*rebound;
+    rot=(dance?-10:-7.4)*pitch-.6*lean;
+   }else{
+    const reach=turtle?.76:cut?.96:1;
+    x=reach*(dance?-6+15*h*accent:9.8*h+1.2*h*h);
+    y=(cut?5:ant?2:0)+reach*(dance?2+12*h*accent+2.9*rebound:1-6*h+2*rebound);
+    // Keep the cup upright, let the paper plane bank and phone tilt.
+    rot=(dance?(turtle?2.8:cut?13:9):(turtle?1.4:cut?6:4))*pitch-(turtle?.92:.48)*lean;
+   }
+   const r=rot*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
+   const cx=wild?10:dx-54,cy=wild?-26:dy-84;
+   const tx=cx+x-cs*cx+sn*cy,ty=cy+y-sn*cx-cs*cy;
+   const move=(px,py)=>[cs*px-sn*py+tx, sn*px+cs*py+ty];
+   const [hx,hy]=move(dx-54,dy-84);
+   const out={[hand]:{x:hx+54,y:hy+84,rotation:rot}};
+   if(wild)out.supportPalm={x:tx,y:ty,rotation:rot};
+   for(const shape of sleeves){
+    const side=shape.parent===anchored?1:-1;
+    const origin=54*side;
+    if(biz){
+     // Terminate the cuff directly on the grip. Reconstruct its two
+     // curves from the sleeve edges to keep the white stripe tucked in.
+     const outer=sleeves[0]===shape;
+     const local=(a,b)=>{const [x,y]=move(a-54,b-84);return [x+54,y+84]};
+     const l=local(-83,66),r=local(-41,74);
+     const upper=[21,-13],lower=[32,7];
+     const a=[-54+x*.41,-5+y*.13],b=[-17+x*.3,28+y*.44];
+     const on=(p,q,d,v)=>p.map((z,i)=>z*(1-v)**2+2*q[i]*v*(1-v)+d[i]*v*v);
+     const left=v=>on(l,a,upper,v),right=v=>on(r,b,lower,v);
+     const pts=outer?[upper,l,r,lower]:[left(.10),right(.146),right(.075),left(.052)];
+     const controls=outer?[[a,'out'],[a,'in'],[b,'out'],[b,'in']]:[
+      [local(-61,64),'out'],[local(-61,64),'in'],[local(-63,70),'out'],[local(-63,70),'in']
+     ];
+     pts.forEach(([x,y],n)=>{
+      const [[cx,cy],tag]=controls[n];
+      const angle=Math.atan2(cy-y,cx-x)*180/Math.PI;
+      const base=shape.points[n].cubic[tag==='in'?'inRotation':'rotation'];
+      out[shape.id+'#p0_'+n]={x,y,[tag+'Distance']:Math.hypot(cx-x,cy-y)*2/3,
+       [tag+'Rotation']:angle-360*Math.round((angle-base)/360)};
+     });
+     continue;
+    }
+    shape.points.forEach(({x:px,y:py},n)=>{
+     if(py<=6)return;
+     const [mx,my]=move(px+origin,py-84);
+     const t=Math.min(1,(py-6)/39);
+     const w=t*t*(3-2*t);
+     // The elbow follows a shorter arc than the wrist. The wrist end of
+     // the sleeve is fully bound to the same transform as the grip.
+     const elbow=Math.max(0,Math.min(1,(side*px-(wild?23:41))/(wild?28:30)));
+     const follow=elbow*(wild?.48:.34);
+     const roll=(dance?3.4:1.7)*s+side*1.7*pulse;
+     out[shape.id+'#p0_'+n]={
+      x:px+w*((mx-origin-px)*(1-follow)+elbow*roll),
+      y:py+w*((my+84-py)*(1-follow)+elbow*1.7*rebound)
+     };
+    });
+   }
+   return out
+  }
+  const neutral=carryPose(false,0);
+  function animateCarry(tracks,clip,idx){
+   const moving=idx===7||idx===18;
+   const duration=clip.duration;
+   const samples=moving?Array.from({length:duration/3+1},(_,f)=>carryPose(idx===18,f*3/duration)):null;
+   for(const [target,props] of Object.entries(neutral)){
+    for(const property of Object.keys(props)){
+     if(!moving&&target===hand&&property==='rotation')continue;
+     const [id,vertex]=target.split('#p0_');
+     const pt=vertex!==undefined?byId(id).points[+vertex]:null;
+     const rest=pt?(pt[property]??pt.cubic[property==='outRotation'?'rotation':property]):target===hand?(property==='x'?dx:dy):0;
+     if(!Number.isFinite(rest))throw Error(target+' '+property);
+     const keyframes=moving?samples.map((p,f)=>({frame:3*f,value:+p[target][property].toFixed(4)})):[{frame:0,value:rest}];
+     tracks.push({target,property,keyframes})
+    }
+   }
+  }
   root.animations=root.animations.map((clip,i)=>{
    const active=carry.has(i),both=wild&&two.has(i);
    const muted=['armSideL','armSidebackL',...(both?['armSideR','armSidebackR']:[])];
@@ -296,9 +395,10 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    if(active)for(const id of muted)fixed(id,0);
    fixed(hold,active);fixed(floor,!active);fixed(anchored,both);
    if(wild)fixed('supportPalm',both);
-   if(active){
+   animateCarry(tracks,clip,i);
+   if(active&&i!==7&&i!==18){
     const n=clip.duration;
-    const swing=i===7?(biz?9:3.4):wild?0:biz?3:1.6;
+    const swing=wild?0:biz?3:1.6;
     const keys=Array.from({length:25},(_,a)=>({frame:Math.round(a*n/24),value:swing*Math.sin(a*Math.PI/12)}));
     tracks.push({target:hold,property:'rotation',keyframes:keys});
     tracks.push({target:hand,property:'rotation',keyframes:keys.map(o=>({...o,value:-o.value*.85}))})
