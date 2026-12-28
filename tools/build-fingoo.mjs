@@ -182,29 +182,35 @@ function arm(out,s,angle,bend,gesture,lift){
 
 // In a front-facing fold the elbow travels in depth. Keep the hoof and
 // the two edges of the cuff in the same wrist frame throughout.
-function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0,d}){
+function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0,d,clasp=false}){
  const mix=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*t);
  const h=d===1?turn*(1-.61*peek):turn;
  const tilt=d===-1?peek:0;
- // One curved path all the way past the chin, including the partial
- // release for the sideways glance. This keeps the wrist velocity continuous.
- const u=.38*ready+.62*h;
- const wrist=peekPose
-  ?mix(end,[49-4*d+(d*8+7)*u-7*tilt-15*(1-u)**2,-50-(86-4*d)*u-14*tilt],u)
-  :mix(end,[63-36.7*contact,-34-2*contact],ready);
- const a=peekPose?angle+(155*rad-angle)*u*(1.485-.485*u)
+ // Rotate the raised forearm as one piece. Let the elbow rise with
+ // the hand instead of pulling the end of the sleeve up to the cheek.
+ const r=22.5;
+ const a=peekPose?angle+(75*rad-angle)*ready+85*rad*h
                  :angle+((68+32*contact)*rad-angle)*ready;
+ const projected=30+38*h;
+ const center=[87-8*h+4*d*h-5*tilt,-43-(32-4*d)*h-7*tilt];
+ const raised=add(center,tan(-75*rad-85*rad*h),projected);
+ const wrist=peekPose?mix(end,raised,ready)
+  :mix(end,[63-36.7*contact,-34-2*contact],ready);
+ // Move through a short arc on the way into a folded pose.
+ const travel=(peekPose||clasp)?ready*(1-ready):0;
+ wrist[0]+=travel*(peekPose?5:8);
+ wrist[1]+=travel*6;
  const hand={x:wrist[0],y:wrist[1],rotation:a*deg,scaleX:1,scaleY:1};
  const axis=tan(-a),normal=norm(-a);
  const plus=add(wrist,normal,22.5),minus=add(wrist,normal,-22.5);
  const seam=[...add(wrist,normal,7.5),...add(wrist,normal,-7.5),...minus];
- const elbow=peekPose?[102-4*h-6*tilt,-42-21*h-5*tilt]:[98-12*follow-2*contact,-43-9*follow];
+ const elbow=peekPose?[center[0]+r,center[1]]:clasp?[102-8*follow-3*contact,-43-4*follow]:[98-12*follow-2*contact,-43-9*follow];
  const [ex,ey]=elbow;
  const shoulder=[48,-108];
  const outer=[76,-91,ex,ey-20,...elbow];
  const cap=[44,-86,47,-98,...shoulder];
  const root=mix(rest[1],outer,ready);
- const radius=18+7*contact;
+ const radius=peekPose?25:clasp?22+4*contact:18+7*contact;
  const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
  const side=[...mix(rest[2].slice(0,2),[ex,ey+radius],ready),
   ...add(plus,axis,-(distance(rest[2].slice(2),rest[2].slice(4))*(1-ready)+ready*(13+12*contact))),...plus];
@@ -218,25 +224,22 @@ function bentArm(rest,end,angle,{ready,contact=0,follow=0,peekPose,turn=0,peek=0
  const rise=mix(rest[5],[...add(innerRoot,dir,-3),42,-78,43,-80],ready);
  const outline=ready===0?rest:[shoulder,root,side,seam,inside,rise,mix(rest[6],cap,ready)];
  if(!peekPose)return {outline,hand};
- // The upper arm remains behind the cheek as the forearm folds towards
- // the eyes. Both contours share the outermost point of the elbow.
- const arc=(54+42*h+20*Math.sin(Math.PI*h))*rad,v=tan(-arc);
- const bendPoint=[ex-24*(1-Math.cos(arc)),ey+24*Math.sin(arc)];
- const k=24*4/3*Math.tan(arc/4);
- const back=add(minus,axis,-(7+12*h));
- const turnEdge=[ex,ey+k,...add(bendPoint,v,-k),...bendPoint];
- const reach=distance(bendPoint,plus)/3;
- const forearm=[elbow,turnEdge,
-  [...add(bendPoint,v,reach),...add(plus,axis,-reach),...plus],seam,
-  [...back,ex,ey-33,...elbow]];
+ // The round elbow and both edges of the sleeve share the exact same
+ // basis as the cuff. A short overlap hides the upper arm under the cheek.
+ const c=add(wrist,axis,-projected);
+ const p=add(c,normal,r),m=add(c,normal,-r);
+ const forearm=[p,
+  [...add(p,axis,projected/3),...add(plus,axis,-projected/3),...plus],seam,
+  [...add(minus,axis,-projected/3),...add(m,axis,projected/3),...m],
+  [...add(m,axis,-4*r/3),...add(p,axis,-4*r/3),...p]];
  if(ready===1){
-  // Roll the hidden contour into the elbow only after the wrist
-  // has crossed in front, avoiding a pop between sampled poses.
-  const fold=sat(h/.22);
-  const blend=fold*fold*(3-2*fold);
-  outline[2]=mix(side,turnEdge,blend);
-  outline[3]=mix(seam,[...add(bendPoint,v,12),ex-42,ey+20,ex-52,ey+5],blend);
-  outline[4]=mix(inside,[ex-57,ey-2,40,-65,40,-73],blend);
+  const [x,y]=center;
+  // Close the upper sleeve inside the elbow instead of dragging it up
+  // to the wrist. Keep its shoulder planted under the chin.
+  outline[1]=[76,-96,x+r,y-16,x+r,y];
+  outline[2]=[x+r,y+12,x+11,y+21,x,y+21];
+  outline[3]=[x-9,y+21,x-21,y+13,x-22,y+2];
+  outline[4]=[x-25,y-2,49,-66,40,-73];
  }
  return {outline,hand,forearm,front:ready===1};
 }
@@ -705,6 +708,10 @@ function pose(i,f,n){
 }
 // Bake a short overlap between shoulder and elbow at 60 fps. Sample around
 // the loop so walking and dancing have the same timing across the seam.
+// Keep the resting arm on its original timing for one-sided gestures.
+function demandingSide(i,s){
+ return s==='L'?i===26:[0,19,24,25].includes(i);
+}
 let cycle;
 function frame(i,f,n){
  if(cycle?.i!==i||cycle.n!==n){
@@ -717,12 +724,26 @@ function frame(i,f,n){
   if(gesture){
    // Keep hand contacts exact. Let the elbow start to fold just before
    // the hands meet, including the release between consecutive claps.
-   const fold={...gesture};
+   const fold={...gesture,clasp:i===4||i===8};
    if(!fold.peekPose)fold.follow=.55*gesture.follow+.45*at(2).gesture.follow;
    arm(out,s,a,b,fold,0);
    return;
   }
   const avg=(key,k)=>(at(k-2)[key]+4*at(k-1)[key]+6*at(k)[key]+4*at(k+1)[key]+at(k+2)[key])/16;
+  const active=[2,3,7,10,17,18,21,23].includes(i) || demandingSide(i,s);
+  // Tighten quick reversals only. Split the excess bend across the two
+  // joints to preserve reach, keeping the hand fixed to its cuff.
+  if(active){
+   const upper=avg('a',0);
+   const delta=avg('a',1)-avg('a',-1);
+   const raw=.72*avg('b',0)+.28*avg('b',-1)-1.7*Math.tanh(delta*.18);
+   const limit=i===0?19:i===2||i===7?14:13;
+   const bend=limit*Math.tanh(raw/limit);
+   const shoulder=upper+.46*(raw-bend);
+   const rise=sat((shoulder-23)/70);
+   arm(out,s,shoulder,bend,null,rise*rise*(3-2*rise));
+   return;
+  }
   const upper=avg('a',0),lead=.55*(avg('a',1)-upper);
   // Cap the angular follow-through during quick reversals. There is no
   // spring, scale change or independent wrist translation.
