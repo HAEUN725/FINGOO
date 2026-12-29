@@ -99,7 +99,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   // Shoulder cover and front hem follow the same trunk pivot as both arms.
   P(b,'M-41 -110L41 -110Q84 -75 81 3Q81 16 65 18Q0 24 -65 18Q-81 17 -81 3Q-84 -75 -41 -110Z',dark);
   if(cut)root.shapes.at(-1).stroke=fabricEdge;
-  P(b,'M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 -70 -74 -39 -108Z',j);
+  // Start the side shade below the moving sleeve seam.
+  const shoulderControl=school?-78:-70;
+  P(b,`M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 ${shoulderControl} -74 -39 -108Z`,j);
   if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
    const tie=school?['#ad4037','#b32b3f','#c83b36','#28604d','#9a6d41','#714f96','#722236','#df7383','#578ece','#323643','#aa8960'][i]:original?'#222328':D(j,white?.44:.37);
@@ -154,6 +156,37 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    if(wild){bull(G(b,15,-48,1.35),accent,j);S(b,'M-5 14L5 14',accent,2.8)}
   }
  });
+ if(school){
+  // Keep the inner sleeve seam outside the blazer's lapel. Only the
+  // shoulder return moves. The outer silhouette, wrist and hand stay put.
+  function seam(vertex,property,value){
+   if(vertex===5){
+    if(property==='x')return 58;
+    if(property==='inDistance')return Math.min(11,value);
+    if(property==='outRotation')return -94;
+    if(property==='outDistance')return 9;
+   }
+   if(vertex===0&&property==='inRotation')return 52;
+   if(vertex===0&&property==='inDistance')return 12;
+   if(vertex===4&&property==='x')return Math.max(58,value);
+   return value
+  }
+  root.animations=root.animations.map(c=>({...c,tracks:c.tracks.map(t=>{
+   const match=/^arm[LR]#p0_([045])$/.exec(t.target);
+   if(!match)return t;
+   const keys=t.keyframes.map(k=>({...k,value:seam(+match[1],t.property,k.value)}));
+   return {...t,keyframes:keys.every(k=>k.value===keys[0].value)?[keys[0]]:keys}
+  })}));
+  for(const side of sides){
+   const arm=byId('arm'+side);
+   arm.points=structuredClone(arm.points);
+   arm.points.forEach((p,i)=>{
+    p.x=seam(i,'x',p.x);p.y=seam(i,'y',p.y);
+    for(const key of ['inRotation','inDistance','outDistance'])p.cubic[key]=seam(i,key,p.cubic[key]);
+    p.cubic.rotation=seam(i,'outRotation',p.cubic.rotation);
+   });
+  }
+ }
  // Outline only the part of a pale sleeve visible outside the jacket.
  // Reuse the rear path under the torso, with no palm or cuff attached.
  if(cut){
@@ -172,8 +205,14 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
  for(const s of sides){
   for(const wrist of ['wrist','cuff','nearHand']){
    const q=wrist+s,trim=school||pj?piping:biz?W:wild?accent:D(j,.17);
-   P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
-   P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
+   const cuff=()=>{
+    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
+    P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
+   };
+   // On the blazer the white trim should be occluded by the head
+   // whenever the corresponding hand is behind it.
+   if(school&&wrist!=='nearHand')slot('chinContact',cuff);
+   else cuff();
   }
  }
  if(pj||cas||ant)slot('hornEdgeL',()=>{
