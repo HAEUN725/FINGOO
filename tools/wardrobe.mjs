@@ -11,7 +11,7 @@ const palette=[
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
 const chosen=[2,1,8,2,3,10,0,0];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
-export const outfits=[['base','기본'],['school','교복'],['finance','금융인'],['pajamas','잠옷'],['casual','캐주얼'],['turtle','거북이'],['cut','칼손절러'],['ant','개미 투자자'],['beast','야수 트레이더']];
+export const outfits=[['base','기본'],['school','교복'],['finance','금융인'],['pajamas','잠옷'],['casual','캐주얼'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
@@ -145,12 +145,10 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    if(cut){
     S(b,'M12 -26Q30 -25 49 -29L49 -12Q34 -7 13 -7Z',stitch,1.8);
     const q=G(b,13,-48,1.55,1.55,-4);
-    S(q,'M0 0L1.5 0C5.7 0 5.7 6.6 1.5 6.6L0 6.6ZM10.4 .6C6.8 -1.7 4.5 2.3 8.5 3.2C12.5 4.5 10.5 8.4 6.2 6M12.4 0L17.2 0M14.8 .1L14.8 6.6',contrast,1.53);
     P(q,'M14.9 .4L22 -2.4L20.2 4.1L17.9 2.1L20.5 -.9L17.1 1.4Z',accent)
    }
    if(ant){
     const q=G(b,-39,-36,1.78,1.78,-3);
-    S(q,'M0 10L4.4 .1L5.2 .1L8.1 10M1.7 6.9L7 6.9M16.9 1C11.5 -2 8.5 3.2 13.7 4.7C19.8 6.6 15.2 12.5 10.1 9.1M20 10L20 .1L26.4 .1M20 4.8L24.8 4.8',contrast,2.12);
     arrow(G(q,28,1,.94),accent)
    }
    if(wild){bull(G(b,15,-48,1.35),accent,j);S(b,'M-5 14L5 14',accent,2.8)}
