@@ -100,8 +100,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   P(b,'M-41 -110L41 -110Q84 -75 81 3Q81 16 65 18Q0 24 -65 18Q-81 17 -81 3Q-84 -75 -41 -110Z',dark);
   if(cut)root.shapes.at(-1).stroke=fabricEdge;
   // Start the side shade below the moving sleeve seam.
-  const shoulderControl=school?-78:-70;
-  P(b,`M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 ${shoulderControl} -74 -39 -108Z`,j);
+  P(b,'M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 -78 -74 -39 -108Z',j);
   if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
    const tie=school?['#ad4037','#b32b3f','#c83b36','#28604d','#9a6d41','#714f96','#722236','#df7383','#578ece','#323643','#aa8960'][i]:original?'#222328':D(j,white?.44:.37);
@@ -128,9 +127,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    S(b,'M-78 2Q0 12 78 2',D(j,.21),2);
    P(b,'M-51 -91L51 -91L0 -55Z','#aededb');
    pair(b,q=>{
-    P(q,'M0 -55Q23 -69 52 -67Q67 -66 60 -89L30 -87Z',dark);
-    P(q,'M0 -58Q18 -73 51 -73Q63 -73 60 -88L31 -87Z',L(j,.12));
-    if(turtle)S(q,'M40 -83Q59 -68 56 -29',original?'#153d33':D(j,.46),10);
+    P(q,'M0 -55Q23 -69 47 -67Q58 -66 54 -89L30 -87Z',dark);
+    P(q,'M0 -58Q18 -73 46 -73Q56 -73 54 -88L31 -87Z',L(j,.12));
+    if(turtle)S(q,'M39 -83Q54 -68 51 -29',original?'#153d33':D(j,.46),10);
     if(cas||turtle){S(q,'M18 -67L18 -41',D(j,.19),6);S(q,'M18 -67L18 -43',piping,3.5);E(q,18,-42,8,8,piping)}
    });
    if(zip){S(b,'M0 -56L0 19',stitch,3);R(b,-3,-55,6,13,2,'#abafae');R(b,-1.5,-51,3,4,1,D(j,.2))}
@@ -156,19 +155,20 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    if(wild){bull(G(b,15,-48,1.35),accent,j);S(b,'M-5 14L5 14',accent,2.8)}
   }
  });
- if(school){
-  // Keep the inner sleeve seam outside the blazer's lapel. Only the
-  // shoulder return moves. The outer silhouette, wrist and hand stay put.
+ {
+  // Leave room for each neckline at the inside of the shoulder.
+  // The outer silhouette, wrist and hand keep their original timing.
+  const inset=58;
   function seam(vertex,property,value){
    if(vertex===5){
-    if(property==='x')return 58;
+    if(property==='x')return inset;
     if(property==='inDistance')return Math.min(11,value);
     if(property==='outRotation')return -94;
     if(property==='outDistance')return 9;
    }
    if(vertex===0&&property==='inRotation')return 52;
    if(vertex===0&&property==='inDistance')return 12;
-   if(vertex===4&&property==='x')return Math.max(58,value);
+   if(vertex===4&&property==='x')return Math.max(inset,value);
    return value
   }
   root.animations=root.animations.map(c=>({...c,tracks:c.tracks.map(t=>{
@@ -209,9 +209,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
    };
-   // On the blazer the white trim should be occluded by the head
-   // whenever the corresponding hand is behind it.
-   if(school&&wrist!=='nearHand')slot('chinContact',cuff);
+   // Match the trim to its hand, including when the head occludes it.
+   if(wrist!=='nearHand')slot('chinContact',cuff);
    else cuff();
   }
  }
@@ -274,19 +273,21 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   const anchored=group('support','torso',54,-84);
   slot('chinContact',()=>{
    if(biz){
-    P(hold,'M21 -13Q-54 -5 -84 64L-43 77Q-17 28 32 7Z',j);
-    P(hold,'M-80 54Q-62 64 -38 66L-41 72Q-63 70 -82 59Z',W)
+    // The briefcase handle passes behind both the sleeve and the palm.
+    S(hand,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
+    P(hold,'M5 -16Q-58 -4 -83 66L-41 74Q-23 32 -5 9Z',j);
+    P(hold,'M-78 53Q-61 64 -35 62L-38 68Q-63 70 -81 59Z',W)
    }else if(!wild){
     // The single outside curve wraps from shoulder to elbow to grip.
-    if(cut)P(hold,'M16 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L15 5Z',white?'#d6e0de':D(j,.19));
-    P(hold,'M16 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L15 5Z',j);
+    if(cut)P(hold,'M5 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L-6 5Z',white?'#d6e0de':D(j,.19));
+    P(hold,'M5 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L-4 5Z',j);
     P(hold,'M-72 48Q-66 70 -44 65L-42 72Q-71 78 -72 48Z',dark);
    }else{
-    P(hold,'M19 -16C-33 -8 -68 38 -55 64Q-45 84 -11 70L-9 37L8 16Z',j);
+    P(hold,'M5 -16C-34 -8 -68 38 -55 64Q-45 84 -11 70L-9 37L-4 16Z',j);
     P(hold,'M-56 51Q-44 71 -15 60L-11 70Q-58 86 -56 51Z',dark);
     if(wild){
      P(hold,'M-31 39Q-2 27 14 47L14 72Q-17 81 -43 70Z',light);
-     P(anchored,'M-19 -16C33 -8 68 38 55 64Q45 84 11 70L9 37L-8 16Z',j);
+     P(anchored,'M-5 -16C34 -8 68 38 55 64Q45 84 11 70L9 37L4 16Z',j);
      S(anchored,'M42 40Q49 60 31 68',accent,3);
     }
    }
@@ -295,8 +296,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    const s=held?1:.93;
    const q=held?parent:G(parent,0,biz?-64:turtle?-17:cut?-9:ant?-24:-8,s);
    if(biz){
-    S(q,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
-    if(held)P(q,'M-20 -13Q-1 -10 20 -5Q18 10 2 10Q-18 11 -20 -13Z',green);
+    if(!held)S(q,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
+    if(held)P(q,'M-20 -11Q-1 -6 20 -3Q18 10 2 10Q-18 11 -20 -11Z',green);
     R(q,-43,9,86,60,8,D(cap,.45));R(q,-41,10,82,55,7,cap);
     R(q,-43,9,86,32,7,D(cap,.45));P(q,'M-43 20Q-43 9 -34 9L34 9Q43 9 43 20L43 32Q0 41 -43 32Z',L(cap,.05));
     R(q,-7,29,14,20,3,'#f6bb49');R(q,-7,29,14,9,3,'#ffcf67');
@@ -385,8 +386,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
      const outer=sleeves[0]===shape;
      const local=(a,b)=>{const [x,y]=move(a-54,b-84);return [x+54,y+84]};
      const l=local(-83,66),r=local(-41,74);
-     const upper=[21,-13],lower=[32,7];
-     const a=[-54+x*.41,-5+y*.13],b=[-17+x*.3,28+y*.44];
+     const upper=[5,-16],lower=[-5,9];
+     const a=[-58+x*.41,-4+y*.13],b=[-23+x*.3,32+y*.44];
      const on=(p,q,d,v)=>p.map((z,i)=>z*(1-v)**2+2*q[i]*v*(1-v)+d[i]*v*v);
      const left=v=>on(l,a,upper,v),right=v=>on(r,b,lower,v);
      const pts=outer?[upper,l,r,lower]:[left(.10),right(.146),right(.075),left(.052)];
