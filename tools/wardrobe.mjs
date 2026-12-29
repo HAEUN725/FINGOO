@@ -215,13 +215,13 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
   }
  }
  if(pj||cas||ant){
-  // The fitted crown and the turn-up wrap in front of the horn
-  // roots. Both are in head space, independent of the ear pivots.
+  // Keep the tips and outer silhouette of the original horns. At the base,
+  // thread them through a curved opening between crown and trim.
   const q=G('headArt',158,0);
+  const tips=root.shapes.filter(p=>/^hornTip[LR]$/.test(p.id));
+  root.shapes=root.shapes.filter(p=>!/^horn(Edge|Tip)?[LR]$/.test(p.id));
   slot('eyeL',()=>{
    if(!pj)E(q,0,106,11,6.5,D(cap,.15));
-   // Curved panels meet each horn just inside its bend and roll over
-   // the horn roots, leaving the ears clear to rotate behind the head.
    P(q,'M-67 161C-59 148 -54 131 -43 121C-32 111 -16 106 0 106C16 106 32 111 43 121C54 131 59 148 67 161Q0 149 -67 161Z',cap);
    P(q,'M-67 161C-59 148 -54 131 -43 121C-32 111 -16 106 0 106C-23 110 -36 134 -39 158Z',D(cap,pj?.085:.115));
    if(!pj){
@@ -229,15 +229,26 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
     if(cas)letterF(G(q,-8.7,123,.58),monogram);
     else arrow(G(q,-10,120,1.12),accent);
    }
+   if(pj){
+    // The hanging fold terminates beneath the pompom.
+    P(q,'M5 110C22 112 42 128 57 160L49 164Q42 149 25 145Q22 119 5 110Z',D(cap,.14));
+    P(q,'M5 110C36 107 57 131 65 158L51 164Q45 151 30 143Q24 119 5 110Z',cap);
+   }
+   pair(q,(u,d)=>{
+    // A narrow fabric lip follows the contact edge on both sides.
+    const cloth=d<0?D(cap,pj?.085:.115):cap;
+    P(u,'M45 124C34 126 35 138 43 147Q50 155 62 157L55 141Z',D(cloth,.19));
+    P(u,'M61 161C78 159 89 155 86 139C84 125 70 108 51 99Q44 95 39 99Q35 102 40 109L47 121Q45 125 39 130C36 138 46 154 61 161Z','#ecd5ab');
+    P(u,'M61 159C74 156 85 153 83 141C81 124 66 108 49 98Q40 95 39 101C43 110 50 120 48 124Q46 128 40 131C39 138 48 152 61 159Z','#fcf0d9');
+   });
+   root.shapes.push(...tips);
    // One shallow contact plane follows the curve across the forehead.
    P(q,'M-67 162Q0 143 67 162L67 169Q67 173 61 172Q0 156 -61 172Q-67 173 -67 169Z','#98cac6');
    if(pj){
     P(q,'M-68 158C-50 139 46 137 66 157Q69 161 67 168Q66 171 58 169C29 162 -29 162 -58 169Q-70 172 -68 158Z','#eedbc0');
     P(q,'M-68 157C-50 136 44 134 65 155Q70 160 66 165Q64 168 56 166C26 159 -26 159 -56 166Q-70 170 -68 157Z','#fff6e3');
-    // The hanging fold terminates beneath the pompom.
-    P(q,'M5 110C22 112 42 128 57 160L49 164Q42 149 25 145Q22 119 5 110Z',D(cap,.14));
-    P(q,'M5 110C36 107 57 131 65 158L51 164Q45 151 30 143Q24 119 5 110Z',cap);
-    P(q,'M30 143Q47 146 56 161L51 164Q45 151 30 143Z',D(cap,.09));
+    P(q,'M29 137Q48 143 57 157L50 162Q44 150 29 143Z',cap);
+    P(q,'M29 142Q47 146 56 161L51 164Q45 151 29 144Z',D(cap,.09));
     E(q,56,164,24,23,'#eedac5');
     E(q,56,162,23,21,'#fff6e5');
    }else{
