@@ -214,39 +214,49 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1]){
    else cuff();
   }
  }
- if(pj||cas||ant)slot('hornEdgeL',()=>{
-  // Both horns pass through the cap at the same height.
+ if(pj||cas||ant){
+  // The fitted crown and the turn-up wrap in front of the horn
+  // roots. Both are in head space, independent of the ear pivots.
   const q=G('headArt',158,0);
-  if(pj){
-   P(q,'M-54 147C-43 126 -21 108 4 108Q47 108 63 160L51 164Q35 136 -54 147Z',cap);
-   P(q,'M11 112Q29 123 36 143L23 140Q24 125 11 112Z',D(cap,.14));
-   P(q,'M-52 147C-32 133 29 133 49 144Q56 153 52 164Q0 154 -52 164Q-57 157 -52 147Z','#a1cbc8');
-   P(q,'M-52 145C-32 131 29 131 49 142Q56 151 52 162Q0 152 -52 162Q-57 155 -52 145Z','#f3dfc7');
-   P(q,'M-52 143C-32 129 29 129 49 140Q56 149 52 159Q0 149 -52 159Q-57 153 -52 143Z','#fff6e3');
-  }else{
-   if(ant){
-    P(q,'M-39 149Q-74 148 -87 170Q-87 178 -70 175L-37 168Z',D(cap,.36));
-    P(q,'M-39 149Q-74 148 -87 170Q-81 175 -64 170L-37 168Z',L(cap,.05));
+  slot('eyeL',()=>{
+   if(!pj)E(q,0,106,11,6.5,D(cap,.15));
+   // Curved panels meet each horn just inside its bend and roll over
+   // the horn roots, leaving the ears clear to rotate behind the head.
+   P(q,'M-67 161C-59 148 -54 131 -43 121C-32 111 -16 106 0 106C16 106 32 111 43 121C54 131 59 148 67 161Q0 149 -67 161Z',cap);
+   P(q,'M-67 161C-59 148 -54 131 -43 121C-32 111 -16 106 0 106C-23 110 -36 134 -39 158Z',D(cap,pj?.085:.115));
+   if(!pj){
+    pair(q,u=>S(u,'M2 107C23 111 35 131 37 154',D(cap,.16),.95));
+    if(cas)letterF(G(q,-8.7,123,.58),monogram);
+    else arrow(G(q,-10,120,1.12),accent);
    }
-   E(q,0,115,11,7,D(cap,.11));
-   P(q,'M-65 164Q0 142 65 164L66 173Q0 157 -66 173Z','#9bc1c0');
-   P(q,'M-66 168Q-65 116 0 115Q65 116 66 168Q0 155 -66 168Z',cap);
-   P(q,'M-66 168Q-65 116 0 115Q-34 122 -42 164Z',D(cap,.135));
-   pair(q,u=>S(u,'M2 116Q30 121 37 161',D(cap,.17),1));
-   if(cas){
-    P(q,'M-55 163C-32 152 32 152 55 163Q58 176 46 175Q0 164 -46 175Q-58 176 -55 163Z',D(cap,.19));
-    P(q,'M-55 163C-32 150 32 150 55 163Q58 173 46 172Q0 161 -46 172Q-58 173 -55 163Z',L(cap,.155));
-    letterF(G(q,-8,127,.54),monogram)
+   // One shallow contact plane follows the curve across the forehead.
+   P(q,'M-67 162Q0 143 67 162L67 169Q67 173 61 172Q0 156 -61 172Q-67 173 -67 169Z','#98cac6');
+   if(pj){
+    P(q,'M-68 158C-50 139 46 137 66 157Q69 161 67 168Q66 171 58 169C29 162 -29 162 -58 169Q-70 172 -68 158Z','#eedbc0');
+    P(q,'M-68 157C-50 136 44 134 65 155Q70 160 66 165Q64 168 56 166C26 159 -26 159 -56 166Q-70 170 -68 157Z','#fff6e3');
+    // The hanging fold terminates beneath the pompom.
+    P(q,'M5 110C22 112 42 128 57 160L49 164Q42 149 25 145Q22 119 5 110Z',D(cap,.14));
+    P(q,'M5 110C36 107 57 131 65 158L51 164Q45 151 30 143Q24 119 5 110Z',cap);
+    P(q,'M30 143Q47 146 56 161L51 164Q45 151 30 143Z',D(cap,.09));
+    E(q,56,164,24,23,'#eedac5');
+    E(q,56,162,23,21,'#fff6e5');
    }else{
-    P(q,'M-18 163C-17 141 17 141 18 163Z',D(cap,.35));
-    P(q,'M-16 162C-15 143 15 143 16 162Z','#adddd8');
-    R(q,-18,157,36,6,.9,D(cap,.24));R(q,-17,157,27,5,.65,L(cap,.12));R(q,8,156.5,3,6,1,D(cap,.42));
-    for(const x of [-12,-7,-2,3])E(q,x,159.5,2.1,2.1,D(cap,.43));
-    arrow(G(q,-11,126,1.16),accent)
+    P(q,'M-68 157C-44 147 44 147 68 157Q70 161 68 168Q67 171 59 169Q0 153 -59 169Q-70 172 -68 157Z',D(cap,.17));
+    P(q,'M-68 156C-48 144 48 144 68 156Q70 160 68 165Q67 168 59 166Q0 150 -59 166Q-70 169 -68 156Z',cap);
+    if(cas){
+     P(q,'M-50 156C-25 147 25 147 50 156C65 163 65 178 51 175C20 166 -20 166 -51 175C-65 178 -65 163 -50 156Z',D(cap,.20));
+     P(q,'M-50 155C-26 146 26 146 50 155C63 160 66 175 52 172C20 163 -20 163 -52 172C-66 175 -63 160 -50 155Z',L(cap,.15));
+    }else{
+     // Rear opening and strap follow the same arc; the bill is behind the head.
+     P(q,'M-18 159C-18 134 18 134 18 159Z',D(cap,.32));
+     P(q,'M-15.5 159C-15 138 15 138 15.5 159Z','#adddd8');
+     P(q,'M-20 155Q0 153 20 155L20 162Q0 160 -20 162Z',D(cap,.28));
+     R(q,-18,154.5,29,6,1.5,L(cap,.15));R(q,9,154,4,7,1,D(cap,.4));
+     for(const x of [-13,-8,-3,2])E(q,x,157.5,2.15,2.15,D(cap,.44));
+    }
    }
-  }
- });
- if(pj){E('headArt',212,162,22,22,'#eedac5');E('headArt',212,160,20,20,'#fff6e5')}
+  });
+ }
  if(school||wild)slot('forearmL',()=>{
   const q=G('face',0,-1,1.95);
   pair(q,u=>{
