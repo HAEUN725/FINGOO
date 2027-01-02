@@ -115,6 +115,8 @@ for(const f of all){
   const slot=o.id.split('_')[0],s=structuredClone(o);
   slots.add(slot);s.id=unique(f,s.id);s.parent=unique(f,s.parent);
   let layer={top:'jacket',shoes:'feet',bottom:'pants',back:o.parent.startsWith('top_')?'jacket':'shell',prop:'carry',eyes:'eyes',hat:f.k>8?'specialHat':'hat'}[slot];
+  // Keep the thief mask on the animated face, beneath every eye pose.
+  if(f.k===20&&slot==='eyes')layer='specialHat';
   if(o.parent==='hat_band')layer='band';
   if(/^(wrist|cuff)/.test(o.parent))layer='cuff';
   if(o.parent.startsWith('nearHand'))layer='front';

@@ -5,13 +5,13 @@ export function cloth(k,i){
  if(k===17&&i===10)return '#f7ead3';
  if(k===18&&i===6)return '#e26041';
  if(k===19&&i===2)return '#f5c252';
- if(k===20&&i===5)return '#8566b2';
- if(k===21&&i===3)return '#248477';
+ if(k===20&&i===1)return '#34385f';
+ if(k===21&&i===3)return '#398f80';
  if(k===15&&i===8)return '#617fc2';
- if(k===12&&i===7)return '#ec9299';
+ if(k===12&&i===7)return '#e58991';
  return palette[i]
 }
-export const legwear=(k,j)=>mix(j,k===16?'#392d30':k===13?'#263d57':'#22293b',k===14?.80:k===16?.65:.77);
+export const legwear=(k,j)=>k===21?mix(j,'#0d4149',.36):k===12?mix(j,'#643e3e',.65):mix(j,k===16?'#392d30':k===13?'#263d57':'#22293b',k===14?.80:k===16?.65:.77);
 export const footwear=(k,j)=>mix(j,k===16||k===13?'#482f28':'#263347',k===13||k===16?.79:.18);
 
 export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
@@ -32,24 +32,8 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
   for(let a=0;a<cols;a++)for(let b=0;b<rows;b++)if((a+b)%2===0)
    R(t,x+a*n,y+b*n,n+.35,n+.35,.3,ink)
  }
- function pocket(t,c){
-  P(t,'M-44 -17Q-30 -18 -29 -34L29 -34Q30 -18 44 -17L44 5Q0 12 -44 5Z',c)
- }
  function jacket(b){
-  if(k===12){
-   // Short zip hoodie and a kangaroo pocket.
-   P(b,'M-66 -70Q-57 -41 -8 -44L0 -36L8 -44Q57 -41 66 -70L55 -84L-55 -84Z',dark);
-   P(b,'M-65 -75Q-49 -43 -12 -48L0 -41L12 -48Q49 -43 65 -75L27 -86L-26 -86Z',cream);
-   P(b,'M-34 -80Q-4 -46 0 -47Q4 -46 34 -80Z',pale);
-   pocket(b,light);
-   pair(b,t=>{
-    S(t,'M19 -49L21 -32',dark,5);S(t,'M19 -50L21 -33',cream,3.2);
-    E(t,21,-31,7,8,gold)
-   });
-   S(b,'M0 -43L0 14',cream,4);
-   R(b,-6,-44,12,17,4,ochre);R(b,-4,-44,8,13,3,gold);
-   S(b,'M-62 11Q0 21 62 11',dark,4)
-  }else if(k===13){
+  if(k===13){
    // Work overalls and a stitched chest pocket.
    P(b,'M-25 -86L25 -86L0 -55Z',cream);
    pair(b,t=>{
@@ -96,27 +80,7 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
   }
  }
  function hat(q){
-  if(k===12){
-   // Piggy-bank cap with a half-deposited coin.
-   coin(sway(q,0,112,14),0,101,17);
-   P(q,'M-51 153Q-48 114 0 110Q48 114 51 153Q0 147 -51 153Z','#99cbc7');
-   P(q,'M-56 149C-49 118 -34 106 0 106C34 106 49 118 56 149Q0 140 -56 149Z',j);
-   pair(q,t=>{
-    P(t,'M24 116Q30 99 45 102Q54 105 46 128Z',dark);
-    P(t,'M26 116Q32 100 44 102Q52 106 45 126Z',j);
-    P(t,'M32 115Q40 105 44 109L43 121Z',dark);
-    E(t,23,130,5.4,7.4,faceMark)
-   });
-   S(q,'M-13 110Q0 107 13 110',deep,3.2);
-   P(q,'M-55 143Q0 134 55 143Q61 150 52 153Q0 144 -52 153Q-61 150 -55 143Z',dark);
-   E(q,0,135,32,19,pale);
-   pair(q,t=>{
-    E(t,5.3,135,4,7,deep);
-    E(t,33,136,10,5,'#db676a');
-    P(t,'M46 147Q57 157 50 175Q42 177 39 164L36 148Z',dark);
-    P(t,'M45 149Q55 163 48 172Q43 169 42 161L39 149Z',j)
-   })
-  }else if(k===13){
+  if(k===13){
    // Soft sun hat with a curved brim.
    P(q,'M-46 138L-39 110Q-37 100 -25 99Q0 95 25 99Q37 100 39 110L46 138Z','#e5b86b');
    P(q,'M-40 119Q0 113 40 119L44 135L-44 135Z',j);
@@ -178,11 +142,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
   }
  }
  function back(b){
-  if(k===12){
-   const tail=sway(b,68,17,9);
-   S(tail,'M57 20C139 64 162 -19 124 -16C92 -14 121 43 158 -4',dark,15);
-   S(tail,'M57 18C139 62 162 -21 124 -18C92 -16 121 41 158 -6',j,14)
-  }
   if(k===16){
    const cape=sway(b,0,-51,4.5);
    P(cape,'M-58 -75Q-112 -55 -132 -2Q-109 18 -72 16L0 -42L72 16Q109 18 132 -2Q112 -55 58 -75Z',deep);
@@ -219,15 +178,7 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
   }
  }
  function prop(q,held){
-  if(k===12){
-   const a=G(q,held?-27:0,held?-20:-29,1,1,held?-9:0);
-   R(a,-44,-29,88,58,6,deep);
-   R(a,-42,-25,84,49,4,cream);
-   R(a,-44,-32,88,53,5,j);
-   R(a,-44,-17,88,9,0,deep);
-   R(a,-35,-1,27,5,2,cream);R(a,-35,8,16,3,1,cream);
-   E(a,22,-12,27,27,cream);won(G(a,22,-12,.57),deep)
-  }else if(k===13){
+  if(k===13){
    const a=G(q,held?-30:0,held?-1:-16,1,1,held?-6:0);
    S(a,'M0 -21L0 -53','#46794f',5);
    P(a,'M-1 -36Q-32 -33 -34 -58Q-5 -61 -1 -36Z','#548951');
