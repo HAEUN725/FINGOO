@@ -1,3 +1,4 @@
+import {makeCollection,cloth,legwear,footwear} from './collection.mjs';
 import {makeGacha} from './gacha.mjs';
 // Front-view adaptations of the eight approved outfits in 11 colors each, in native Rive units.
 // Each output has its own 28 timelines and can run without the viewer.
@@ -11,9 +12,11 @@ const palette=[
 ['313135 22456a ffda58 236349 e4c8a3 d1a2f8 e93239 ff9fb3 97d1fc d0cfd0 fff0d8','2b2b30 253e64 ffca41 286a46 e1bf91 c38af4 e82f38 ff91aa 89c0f6 c8c6c5 f8e9d2','35333b 335279 ffd149 2b7556 ca9663 be82ff f24549 ff9ab0 73bdfd b7bbbd e8daca','323236 1c3b67 ffd455 1b6847 e3c297 bf94ec d92831 ff91a4 76b1f7 96959c f9efdd']
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
 const financeColors=['#292f3b','#304561','#e8bb4f','#216457','#c6a98b','#8774b0','#a73646','#e48f9f','#648dc1','#83909d','#ece8df'];
-const chosen=[2,1,8,2,3,10,0,0,1,8,3];
+const chosen=[2,1,8,2,3,10,0,0,1,8,3,7,3,6,8,4];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
-export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['market','시황 캐스터 핀구'],['dividend','배당 부자 핀구']];
+export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['market','시황 캐스터 핀구'],['dividend','배당 부자 핀구'],
+ ['saver','저축왕 핀구'],['compound','복리 농부 핀구'],['racer','상한가 레이서 핀구'],
+ ['whale','고래 투자자 핀구'],['detective','자산 탐정 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
@@ -23,14 +26,14 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
- const pants=k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
- const shoe=k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
+ const j=k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const pants=k>=12?legwear(k,j):k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
+ const shoe=k>=12?footwear(k,j):k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
  const accent=contrast===night?'#16795f':jade;
  const monogram=white?night:W;
  const dark=D(j,white?.17:.26),light=L(j,.07),stitch=cut&&white?'#bacacb':D(j,.43);
- root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
+ root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -57,7 +60,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
  const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
- const special=k>8?makeGacha(k,{P,S,E,R,G,pair,j,cap,D,L}):null;
+ const special=k>8?(k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L}):null;
  const sides=['L','R'];
  section='back'; if(special)slot('armbackL',()=>special.back('torso')); if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -74,9 +77,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
- const pants=k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
- const shoe=k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
+ const j=k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const pants=k>=12?legwear(k,j):k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
+ const shoe=k>=12?footwear(k,j):k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
  const accent=contrast===night?'#16795f':jade;
  const monogram=white?night:W;
@@ -95,7 +98,17 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    if(pj)R(q,-28,-15,56,4,1,original?'#ffcad7':L(pants,.48));
    if(biz||wild)S(q,'M1 -22L1 2',D(pants,.25),1.5);
    section='shoes'; const sneaker=cas||turtle||cut||ant;
-   if(sneaker){
+   if(k>=12){
+    const sole=k===13||k===16?D(shoe,.48):'#f7efda';
+    R(q,-30,-3,60,33,11,k===13||k===16?sole:'#c7c2b5');
+    R(q,-30,8,60,19,9,sole);
+    P(q,'M-30 17L-29 4Q-28 -9 -15 -9L14 -9Q29 -8 30 12L30 17Q0 20 -30 17Z',shoe);
+    if(k===13||k===16){
+     S(q,'M-23 6Q0 -1 23 6',D(shoe,.18),4)
+    }else{
+     S(q,'M-9 -2L9 -2M-9 4L9 4',sole,3.5)
+    }
+   }else if(sneaker){
     R(q,-30,-5,62,35,10,'#c3c6c7');R(q,-29,6,60,21,8,W);
     P(q,'M-29 16L-28 -1Q-28 -9 -19 -9L16 -9Q22 -9 23 0Q32 6 31 16Z',cas||cut?'#fdfbf7':shoe);
     P(q,'M-29 16L-28 -3Q-28 -9 -21 -9L-10 -9L-21 16Z',cut?cap:cas?shoe:D(shoe,.21));
@@ -225,7 +238,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  // Cuffs and hands use the same wrist transform, including the front layer.
  for(const s of sides){
   for(const wrist of ['wrist','cuff','nearHand']){
-   const q=wrist+s,trim=k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17);
+   const q=wrist+s,trim=k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17);
    const cuff=()=>{
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
