@@ -11,7 +11,7 @@ const palette=[
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
 const chosen=[2,1,8,2,3,10,0,0];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
-export const outfits=[['base','기본'],['school','교복'],['finance','금융인'],['pajamas','잠옷'],['casual','캐주얼'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구']];
+export const outfits=[['base','기본'],['school','우량주 수집가 핀구'],['finance','증권맨 핀구'],['pajamas','달나라 핀구'],['casual','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
