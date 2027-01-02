@@ -153,7 +153,7 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
  }
  function prop(q,held){
   if(k===13){
-   const a=G(q,held?-15:0,held?-13:-16,1,1,held?-6:0);
+   const a=G(q,held?-21:0,held?-13:-16,1,1,held?-6:0);
    S(a,'M0 -21L0 -53','#46794f',5);
    P(a,'M-1 -36Q-32 -33 -34 -58Q-5 -61 -1 -36Z','#548951');
    P(a,'M1 -42Q9 -67 32 -59Q29 -36 1 -42Z','#87b255');

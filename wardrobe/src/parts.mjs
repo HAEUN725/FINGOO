@@ -363,17 +363,24 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   S(q,school?'M-8 -1Q0 -6 8 -1':'M-6 -5Q0 -8 6 -5',school?cap:night,school?3.3:4.5)
  });
  section='prop'; if(biz||k>=5){
-  // Use a bent, foreshortened sleeve for carrying. On two-hand gestures
-  // park the item on the floor and let both wrists take the gesture.
-  const hold=group('holding','torso',-54,-84);
-  const floor=group('parked','stage',-171,518);
+  // A gacha grip sits one arm length from the shoulder. In two-handed
+  // gestures, return control to the original free-arm rig.
+  const extended=k>=9;
+  const incline=([14,15,16].includes(k)?27:31);
+  const hold=group('holding','torso',extended?-66:-54,extended?-78:-84,extended?{rotation:-incline}:{});
+  // Keep parked items clear of the hand sweep during one-leg balance.
+  // Tall pieces need extra clearance, especially the flag and magnifier.
+  const parkScale=extended?([13,14,15,16].includes(k)?.78:.91):1;
+  const floor=group('parked','stage',extended?-232:-171,518,{scaleX:parkScale,scaleY:parkScale});
   const grip=gripArt(k,{root,P,S,G});
-  const dx=wild?9:biz?-62:-48;
-  const dy=biz?68:wild?58:56;
-  const hand=group('heldItem',hold,dx,dy);
+  const dx=extended?-100:wild?9:biz?-62:-48;
+  const dy=extended?0:biz?68:wild?58:56;
+  const hand=group('heldItem',hold,dx,dy,extended?{rotation:incline}:{});
   const anchored=group('support','torso',54,-84);
   slot('chinContact',()=>{
-   if(biz){
+   if(extended){
+    grip.sleeve(hold)
+   }else if(biz){
     // The briefcase handle passes behind both the sleeve and the palm.
     S(hand,'M-22 26L-22 5Q-22 -2 -13 -2L13 -2Q22 -2 22 5L22 26',D(cap,.47),7);
     P(hold,'M5 -16Q-58 -4 -83 57L-41 65Q-23 32 -5 9Z',j);
@@ -428,9 +435,12 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     bull(G(t,65,-36,1.03),W,'#9da7b2');
    }
   }
-  grip.rear(hand);
+  // Keep the glove in sleeve coordinates. Only the object pivots within it.
+  const glove=extended?group('gripGlove',hold,dx,dy):hand;
+  grip.rear(glove);
   item(hand,true);
-  grip.front(hand);
+  grip.front(glove);
+  if(extended)grip.cuff(group('gripCuff',hold));
   if(wild){
    // The underside is pinned to the same rigid laptop as the near grip.
    const supportPalm=group('supportPalm',hand);
@@ -520,7 +530,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    }
    return out
   }
-  const neutral=carryPose(false,0);
+  const neutral=extended?null:carryPose(false,0);
   function animateCarry(tracks,clip,idx){
    const moving=idx===7||idx===18;
    const duration=clip.duration;
@@ -545,6 +555,24 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    if(active)for(const id of muted)fixed(id,0);
    fixed(hold,active);fixed(floor,!active);fixed(anchored,both);
    if(wild)fixed('supportPalm',both);
+   if(extended){
+    // Pivot the uninterrupted sleeve as one piece. The wrist compensates
+    // for most of the swing so the prop stays balanced in the palm.
+    if(active){
+     const n=clip.duration,walk=i===7,dance=i===18;
+     const amplitude=dance?10:walk?6:2.6;
+     const waves=walk||dance?2:1;
+     const angles=Array.from({length:49},(_,j)=>{
+      const t=j*Math.PI*2*waves/48;
+      const swing=amplitude*(Math.sin(t)+.1*Math.sin(2*t));
+      return {frame:Math.round(n*j/48),value:swing}
+     });
+     for(const [target,rest,factor] of [[hold,-incline,1],[hand,incline,-.84]]){
+      tracks.push({target,property:'rotation',keyframes:angles.map(({frame,value})=>({frame,value:+(rest+factor*value).toFixed(4)}))})
+     }
+    }
+    return {...clip,tracks}
+   }
    animateCarry(tracks,clip,i);
    if(active&&i!==7&&i!==18){
     const n=clip.duration;

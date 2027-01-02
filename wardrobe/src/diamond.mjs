@@ -60,7 +60,7 @@ export function makeDiamond(k,kit){
  }
  function prop(q,held){
   // A single large brilliant cut with a low, broad table.
-  const a=G(q,held?-17:0,held?-36:-44,1,1,held?-14:0);
+  const a=G(q,held?-24:0,held?-36:-44,1,1,held?-14:0);
   P(a,'M-49 -12L-29 -36L29 -36L49 -12L0 44Z','#3664a4');
   P(a,'M-49 -12L-29 -36L29 -36L49 -12Z','#bbf4fb');
   P(a,'M-49 -12L-19 -12L0 44Z','#60b4da');

@@ -121,7 +121,7 @@ export function makeTrio(k,kit){
  function prop(q,held){
   if(k===12){
    // Ceramic piggy bank. The coin pivots in the slot with the bank.
-   const a=G(q,held?-19:0,held?-36:-37,.95,.95,held?-6:0);
+   const a=G(q,held?-23:0,held?-30:-37,.95,.95,held?-6:0);
    const c=held?sway(a,0,-28,10,2):a;
    E(c,0,-36,33,33,honey);E(c,0,-38,32,32,gold);
    E(c,0,-38,24,24,'#ffdb84');S(c,'M0 -45L0 -37',honey,3);
@@ -133,7 +133,7 @@ export function makeTrio(k,kit){
    E(a,-23,-6,7,8,cocoa);E(a,-15,5,11,7,'#ec898d');
    R(a,-48,-5,17,20,6,'#ed8b8c');R(a,-47,0,4,9,2,rose)
   }else{
-   const a=G(q,held?-16:0,held?-35:-39,1,1,held?-8:0);
+   const a=G(q,held?-24:0,held?-35:-39,1,1,held?-8:0);
    E(a,0,0,78,78,'#be783d');E(a,1,-3,75,71,'#edac4c');
    E(a,5,-7,64,60,'#ffda86');
    P(a,'M-29 -9C-11 -36 26 -21 19 0Q15 12 2 9Q12 6 9 -3Q6 -10 -5 -8C-18 -4 -16 17 8 22Q-30 26 -29 -9Z','#eea749');

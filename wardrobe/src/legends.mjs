@@ -131,7 +131,7 @@ export function makeLegends(k,{P,S,E,R,G,pair,j,D,L,sway}){
  }
  function prop(q,held){
   if(mage){
-   const a=G(q,held?-22:0,held?-39:-42,1,1,held?-4:0);
+   const a=G(q,held?-27:0,held?-39:-42,1,1,held?-4:0);
    pair(a,t=>{
     R(t,23,-34,6,68,3,amber);
     R(t,23,-34,3,68,1.5,gold)
