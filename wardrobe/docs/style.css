@@ -4,5 +4,14 @@ aside,.tray{padding:22px 24px}h2{font-size:17px;margin:0}.title{margin-bottom:14
 @media(max-width:960px){#app{grid-template-columns:1fr 1fr;gap:12px}aside,.tray{padding:15px}.dot{height:21px;width:21px}.tile img{height:57px;width:57px}#motions{grid-template-columns:repeat(4,1fr)}#parts{gap:6px}.row{padding:3px 5px}.row select{font-size:12px}.playbar{padding:12px}.palette{gap:4px}.tile{font-size:11px}}
 @media(max-width:775px){main{max-width:550px;padding:14px 0}.brand{font-size:20px;gap:2px}.brand svg{width:32px}.brand span{font-size:13px;padding-left:8px}.download{padding:10px;font-size:12px}header{margin-bottom:10px}#app{grid-template-columns:1fr}.stage{min-height:0;height:clamp(260px,40svh,350px);flex:none}canvas{top:7%;height:86%}.stagebar,.stagebottom,#mix,#reset{font-size:11px}#random{padding:7px}#label{font-size:13px}.playbar{padding:8px}#play{width:35px;height:35px}#motions{grid-template-columns:repeat(3,1fr);gap:5px}#motions button{font-size:11px;gap:3px}#motions i{padding-left:1px;font-size:10px}.tray{margin-top:12px}small,footer{font-size:11px}.row span{font-size:11px}#parts{grid-template-columns:repeat(2,minmax(0,1fr))}#mainpalette{gap:2px}.dot{width:20px;height:20px}.tile img{width:52px;height:52px}.tile{font-size:10px}#sets{gap:4px}}
 .tile span{white-space:normal;word-break:keep-all;line-height:1.22;display:grid;align-items:center;min-height:2.45em}.tile{justify-content:center}@media(min-width:1010px){.tile{font-size:11.5px}}
-[hidden]{display:none!important}#tabs{display:flex;gap:4px;background:#eff4f2;border-radius:12px;padding:4px}#tabs button{padding:7px 14px;font-size:14px;color:#5e746d}#tabs [aria-pressed=true]{background:white;color:#115948;box-shadow:0 1px 4px #0837291c}#sets.special{grid-template-columns:repeat(3,minmax(0,1fr))}.special .tile{min-height:204px}.special .tile img{width:100%;height:auto;max-width:153px}.special .tile span{font-size:13px}
-@media(max-width:990px){.special .tile{min-height:182px}.special .tile span{font-size:11px}#tabs button{font-size:13px;padding:6px 9px}}@media(max-width:775px){.special .tile{min-height:173px}}
+[hidden]{display:none!important}#tabs{display:flex;gap:4px;background:#eff4f2;border-radius:12px;padding:4px}#tabs button{padding:7px 14px;font-size:14px;color:#5e746d}#tabs [aria-pressed=true]{background:white;color:#115948;box-shadow:0 1px 4px #0837291c}
+/* New collection first. Preserve the Rive catalog order for saved combinations. */
+#sets.gacha-grid{grid-template-columns:repeat(20,minmax(0,1fr));gap:6px}
+.gacha-grid .tile{grid-column:span 5;min-width:0}
+.gacha-grid .arrival{order:-1;grid-column:span 4;background:#eff6fa}
+.gacha-grid .arrival[aria-pressed=true]{background:#e0f6ed}
+.gacha-grid .arrival img{max-width:100%}
+.gacha-grid .arrival span{font-size:11px}
+@media(max-width:990px){#tabs button{font-size:13px;padding:6px 9px}}
+@media(max-width:790px){#sets.gacha-grid{gap:3px}.gacha-grid .arrival span{font-size:10px}}
+@media(max-width:370px){.gacha-grid .arrival span{font-size:9px}}

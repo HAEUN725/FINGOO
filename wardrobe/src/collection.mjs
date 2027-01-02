@@ -2,6 +2,11 @@
 const palette=['#33353e','#304975','#f2bf55','#508565','#ceab81','#9275b9','#bd4351','#ed939a','#5b88be','#8b97a1','#f4efe6'];
 const mix=(a,b,t)=>'#'+[1,3,5].map(n=>Math.round(parseInt(a.slice(n,n+2),16)*(1-t)+parseInt(b.slice(n,n+2),16)*t).toString(16).padStart(2,'0')).join('');
 export function cloth(k,i){
+ if(k===17&&i===10)return '#f7ead3';
+ if(k===18&&i===6)return '#e26041';
+ if(k===19&&i===2)return '#f5c252';
+ if(k===20&&i===5)return '#8566b2';
+ if(k===21&&i===3)return '#248477';
  if(k===15&&i===8)return '#617fc2';
  if(k===12&&i===7)return '#ec9299';
  return palette[i]

@@ -3,12 +3,9 @@ import {dress,outfits,colors,palette,chosen,slugs} from './parts.mjs';
 const {groups,shapes,animations}=root;
 const rig={root,group,path,oval,line};
 const coreIds=new Set([...groups,...shapes].map(o=>o.id));
-// Rig numbers are stable. Only these gacha families are emitted in this release.
-const selected=new Set(['saver','racer','whale']);
 const all=[];
 for(let k=1;k<outfits.length;k++){
  const row=Math.min(3,k-1),[id,label]=outfits[k];
- if(k>8&&!selected.has(id))continue;
  const family={id,label,k,hero:chosen[k-1],variants:[]};
  for(let c=0;c<11;c++){
   root.groups=structuredClone(groups);root.shapes=structuredClone(shapes);

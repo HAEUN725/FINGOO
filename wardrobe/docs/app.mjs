@@ -11,6 +11,16 @@ const names={
  cut:{top:'집업',bottom:'민트 바지',shoes:'민트 운동화',prop:'종이비행기'},
  ant:{top:'개미 후디',bottom:'개미 바지',shoes:'개미 운동화',hat:'뒤집은 모자',prop:'스마트폰'},
  beast:{top:'야수 집업',bottom:'야수 바지',shoes:'야수 구두',eyes:'선글라스',prop:'노트북'},
+ vault:{top:'은행 제복',bottom:'제복 바지',shoes:'제복 구두',hat:'은행 정모',prop:'골드바'},
+ market:{top:'방송 재킷',bottom:'슬랙스',shoes:'로퍼',hat:'방송 헤드셋',back:'테크 백팩',prop:'시세 차트'},
+ dividend:{top:'핀스트라이프 조끼',bottom:'정장 팬츠',shoes:'옥스퍼드화',hat:'실크햇',eyes:'금테 외알안경',prop:'원화 주머니'},
+ compound:{top:'작업용 멜빵',bottom:'데님 팬츠',shoes:'작업화',hat:'밀짚모자',back:'수확 바구니',prop:'복리 화분'},
+ detective:{top:'트렌치코트',bottom:'체크 팬츠',shoes:'더비 슈즈',hat:'체크 헌팅캡',prop:'원화 돋보기'},
+ luckycat:{top:'방울 망토',bottom:'복냥이 바지',shoes:'방울 단화',hat:'삼색 고양이 모자',back:'삼색 꼬리',prop:'행운 금화'},
+ orbit:{top:'우주복 상의',bottom:'우주복 하의',shoes:'우주 부츠',hat:'우주 헬멧',back:'로켓 추진기',prop:'상승 로켓'},
+ courier:{top:'배달부 재킷',bottom:'배달부 반바지',shoes:'배달부 단화',hat:'날개 우편 모자',back:'우편 날개',prop:'배당 봉투'},
+ diamond:{top:'왕실 케이프',bottom:'왕실 팬츠',shoes:'보석 구두',hat:'다이아 왕관',back:'벨벳 망토',prop:'다이아 홀'},
+ dragon:{top:'비늘 도포',bottom:'도포 바지',shoes:'금실 꽃신',hat:'재물룡 모자',back:'용 꼬리',prop:'금빛 여의주'},
  saver:{top:'저축 후디',bottom:'코튼 팬츠',shoes:'캔버스화',hat:'돼지 저금통 모자',prop:'저축 통장'},
  racer:{top:'레이싱 재킷',bottom:'레이싱 팬츠',shoes:'레이싱화',hat:'레이싱 헬멧',back:'레이싱 스카프',prop:'체크 깃발'},
  whale:{top:'고래 후디',bottom:'조거 팬츠',shoes:'러닝화',hat:'고래 모자',back:'고래 꼬리',prop:'지폐 다발'}
@@ -28,7 +38,7 @@ function dots(target,f,i,click){
 }
 async function start(){
  const embedded=window.bundle;
- const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=trio1').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=trio1').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=trio1').then(r=>r.json())]);
+ const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=gacha13').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=gacha13').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=gacha13').then(r=>r.json())]);
  if(db.length!==original.byteLength)throw Error('RIV version mismatch');
  if(embedded)rive.RuntimeLoader.setWasmBinary(embedded.wasm);
  else rive.RuntimeLoader.setWasmUrl(new URL('runtime/rive.wasm',location.href).href);
@@ -36,6 +46,7 @@ async function start(){
  await new Promise((ok,fail)=>{player=new rive.Rive({canvas:$('canvas'),buffer:original.slice(0),stateMachine:'Motion',autoBind:true,autoplay:true,onLoad:ok,onLoadError:fail})});
  const vm=player.viewModelInstance,inputs=player.stateMachineInputs('Motion');
  const {catalog,keys,motions}=db;
+ const arrivals=new Set(['luckycat','orbit','courier','diamond','dragon']);
  const initial=new URLSearchParams(location.search).get('skin');
  let k=Math.max(0,catalog.findIndex(f=>f.id===initial)),i=catalog[k].hero,look=preset(db,k,i),motion=0,paused=false;
  const rows={};
@@ -53,7 +64,7 @@ async function start(){
   const gacha=f.category==='gacha';
   pressed($('#sub'),!gacha);pressed($('#gacha'),gacha);
   const total=catalog.filter(item=>item.category===f.category).length;
-  $('#sets').classList.toggle('special',total===3);
+  $('#sets').classList.toggle('gacha-grid',gacha);
   $('#count').textContent=total+'종 × '+f.variants.length+'색';
   [...$('#sets').children].forEach((e,n)=>{pressed(e,n===k);e.hidden=catalog[n].category!==f.category});
   dots($('#mainpalette'),f,i,n=>choose(k,n));
@@ -89,6 +100,7 @@ async function start(){
  }
  catalog.forEach((f,n)=>{
   let tile=elm('button'),pic=elm('img');pic.src=thumbs[n];pic.alt='';tile.className='tile';tile.title=f.label;
+  if(arrivals.has(f.id))tile.classList.add('arrival');
   tile.append(pic,elm('span',f.label));tile.onclick=()=>choose(n);$('#sets').append(tile)
  });
  for(const key of keys){
@@ -108,7 +120,7 @@ async function start(){
   $('#motion').add(new Option(name,n));
   const b=elm('button');b.append(elm('i',String(n+1).padStart(2,'0')),name);b.onclick=()=>animate(n);$('#motions').append(b)
  });
- $('#sub').onclick=()=>choose(0);$('#gacha').onclick=()=>choose(8);
+ $('#sub').onclick=()=>choose(0);$('#gacha').onclick=()=>choose(catalog.findIndex(f=>arrivals.has(f.id)));
  $('#motion').onchange=e=>animate(+e.target.value);
  $('#next').onclick=()=>animate(motion+1);$('#prev').onclick=()=>animate(motion-1);
  play.onclick=toggle;$('#reset').onclick=()=>{choose(0);animate(0)};$('#restore').onclick=()=>choose(k,i);

@@ -1,3 +1,4 @@
+import {makeSpecials} from './specials.mjs';
 import {makeCollection,cloth,legwear,footwear} from './collection.mjs';
 import {makeGacha} from './gacha.mjs';
 // Front-view adaptations of the eight approved outfits in 11 colors each, in native Rive units.
@@ -12,11 +13,13 @@ const palette=[
 ['313135 22456a ffda58 236349 e4c8a3 d1a2f8 e93239 ff9fb3 97d1fc d0cfd0 fff0d8','2b2b30 253e64 ffca41 286a46 e1bf91 c38af4 e82f38 ff91aa 89c0f6 c8c6c5 f8e9d2','35333b 335279 ffd149 2b7556 ca9663 be82ff f24549 ff9ab0 73bdfd b7bbbd e8daca','323236 1c3b67 ffd455 1b6847 e3c297 bf94ec d92831 ff91a4 76b1f7 96959c f9efdd']
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
 const financeColors=['#292f3b','#304561','#e8bb4f','#216457','#c6a98b','#8774b0','#a73646','#e48f9f','#648dc1','#83909d','#ece8df'];
-const chosen=[2,1,8,2,3,10,0,0,1,8,3,7,3,6,8,4];
+const chosen=[2,1,8,2,3,10,0,0,1,8,3,7,3,6,8,4,10,6,2,5,3];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
 export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['market','시황 캐스터 핀구'],['dividend','배당 부자 핀구'],
  ['saver','저축왕 핀구'],['compound','복리 농부 핀구'],['racer','상한가 레이서 핀구'],
- ['whale','고래 투자자 핀구'],['detective','자산 탐정 핀구']];
+ ['whale','고래 투자자 핀구'],['detective','자산 탐정 핀구'],
+ ['luckycat','복냥이 핀구'],['orbit','떡상 우주인 핀구'],['courier','배당 배달부 핀구'],
+ ['diamond','다이아손 핀구'],['dragon','재물룡 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
@@ -60,7 +63,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
  const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
- const special=k>8?(k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L}):null;
+ const special=k>8?(k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L}):null;
  const sides=['L','R'];
  section='back'; if(special)slot('armbackL',()=>special.back('torso')); if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -98,7 +101,19 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    if(pj)R(q,-28,-15,56,4,1,original?'#ffcad7':L(pants,.48));
    if(biz||wild)S(q,'M1 -22L1 2',D(pants,.25),1.5);
    section='shoes'; const sneaker=cas||turtle||cut||ant;
-   if(k>=12){
+   if(k>=17){
+    const base=k===20||k===21?'#d4a058':k===18?'#324355':'#e3d4b9';
+    R(q,-31,3,62,27,10,base);
+    R(q,-31,-7,62,31,12,shoe);
+    P(q,'M-30 6Q0 11 30 6L30 12Q0 17 -30 12Z',k===20||k===21?'#f5cf7a':'#fff5de');
+    if(k===17){
+     R(q,-14,-5,28,7,3,'#b64642')
+    }else if(k===18){
+     R(q,-17,-4,34,6,2,'#324355')
+    }else if(k===20){
+     P(q,'M0 -9L10 1L0 11L-10 1Z','#94e0ee')
+    }
+   }else if(k>=12){
     const sole=k===13||k===16?D(shoe,.48):'#f7efda';
     R(q,-30,-3,60,33,11,k===13||k===16?sole:'#c7c2b5');
     R(q,-30,8,60,19,9,sole);
