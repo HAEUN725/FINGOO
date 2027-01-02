@@ -1,102 +1,147 @@
-// Three original outfits in local coordinates. Hat artwork uses the forehead
-// anchor, held items share the same coordinate origin as the moving palm.
-export function makeGacha(k,{P,S,E,R,G,pair,j,cap,D,L}){
- const gold='#ffcf60',cream='#fff5d9',white='#fffdf8',cocoa='#603a39',ruby='#ef5369',ink='#3e3049',mint='#66d5af';
- const plum=D(j,.38),shade=D(j,.18),tint=L(j,.28);
- function star(p,x,y,r,c){
-  const pts=Array.from({length:10},(_,a)=>{const t=a*Math.PI/5,l=(a%2?.48:1)*r;return [(x+l*Math.sin(t)).toFixed(2),(y-l*Math.cos(t)).toFixed(2)]});
-  P(p,'M'+pts.map(a=>a.join(' ')).join('L')+'Z',c)
+// Coordinates are local to the chest, forehead, eye line or moving grip.
+export function makeGacha(k,{P,S,E,R,G,pair,j,D,L}){
+ const navy='#1a293d',black='#112133',ivory='#fff8e8',brass='#c18c43',gold='#edc875',glint='#ffedb4';
+ const pale='#d6e1ee',mint='#52e1b5',shade=D(j,.3),rim=D(j,.48),light=L(j,.16);
+ function bank(t,c){
+  P(t,'M-11 -4L0 -10L11 -4L11 -2L-11 -2Z',c);
+  for(const x of [-7,0,7])R(t,x-1.35,-1,2.7,7,0.5,c);
+  R(t,-11,7,22,2.5,.8,c)
  }
- function berry(t){
-  P(t,'M-10 0Q-11 -9 0 -7Q11 -10 10 0C7 15 -6 15 -10 0Z',ruby);
-  P(t,'M-8 -6L-2 -6L0 -12L3 -7L9 -9L4 -3L-2 -2Z','#37a774');
-  for(const [x,y] of [[-5,0],[3,0],[0,5]])E(t,x,y,1.6,2.6,cream)
- }
- function flower(t){
-  for(let a=0;a<6;a++)E(G(t,0,0,1,1,60*a),0,-6,8,10,white);
-  E(t,0,0,10,10,'#f6a326')
- }
- function heart(p,x,y,c){
-  P(G(p,x,y),'M0 8C-15 -2 -7 -11 0 -5C8 -11 15 -2 0 8Z',c)
+ function won(t,c){
+  S(t,'M-14 -11L-8 11L0 -10L8 11L14 -11M-17 -2L17 -2M-17 3L17 3',c,3.2)
  }
  function jacket(b){
   if(k===9){
-   P(b,'M-46 -95L44 -95L61 12Q0 24 -63 11Z',plum);
-   P(b,'M-44 -94L44 -94L0 -44Z',cream);
+   // Double-breasted bank uniform and brass epaulettes.
+   P(b,'M-43 -92L43 -92L0 -38Z',ivory);
+   P(b,'M-10 -79L10 -79L6 -69L11 -48L0 -36L-11 -48L-6 -69Z',navy);
    pair(b,q=>{
-    P(q,'M0 -42L33 -102L61 -87L79 0Q56 -7 0 -42Z',j);
-    S(q,'M0 -42Q55 -13 76 -6',gold,3);
-    star(q,46,-42,8,gold);star(q,37,-5,4,cream)
+    P(q,'M29 -85L51 -80L37 -67L48 -60L0 -30Z',rim);
+    P(q,'M29 -87L49 -80L34 -68L44 -61L0 -33Z',light);
+    S(q,'M46 -72L70 -61',rim,11);S(q,'M47 -75L71 -64',gold,6);
+    for(const y of [-27,-5]){E(q,14,y+1,8,8,rim);E(q,14,y,7,7,gold);E(q,13,y-1,3,3,glint)}
+    S(q,'M31 -11L62 -14',shade,5)
    });
-   E(b,0,-45,26,26,gold);E(b,0,-45,18,18,mint);E(b,-3,-48,6,6,white);
-   S(b,'M0 -30L0 14',gold,2);star(b,21,-16,5,gold);
+   R(b,30,-46,26,10,2,brass);R(b,30,-47,26,8,2,gold);R(b,34,-44,15,2,1,glint);
+   S(b,'M-60 9Q0 17 60 9',shade,2.4)
   }else if(k===10){
-   P(b,'M-45 -91L44 -91L62 5Q0 19 -62 5Z','#f1ddcd');
-   P(b,'M-44 -93L42 -93L58 1Q0 12 -58 1Z',white);
-   for(const x of [-22,22])for(const y of [-39,-22])E(b,x,y,7,7,cocoa);
-   R(b,-71,-13,142,13,5,shade);R(b,-71,-14,142,10,4,j);
-   pair(b,q=>P(q,'M0 -58Q40 -86 38 -55Q38 -27 0 -53Z',ruby));
-   E(b,0,-56,18,18,'#ba384d');heart(b,0,-8,ruby);
+   // Short broadcast jacket over an ivory knit.
+   P(b,'M-45 -95L45 -95L22 -52L22 13L-22 13L-22 -52Z',ivory);
+   P(b,'M-38 -81Q0 -59 38 -81L20 -66Q0 -52 -20 -66Z',pale);
+   pair(b,q=>{
+    P(q,'M21 -86L53 -75L41 -55L53 -51L20 -13L16 15L10 16L14 -48Z',shade);
+    P(q,'M18 -87L52 -77L37 -57L48 -52L17 -19L11 -11L10 -46Z',light);
+    S(q,'M14 9L14 -17L45 -51',L(j,.46),2.2);
+    S(q,'M42 -7L60 -19',rim,4);
+   });
+   S(b,'M35 -35L43 -43L49 -39L60 -50',ivory,3.2);
+   P(b,'M53 -51L61 -52L60 -44Z',ivory);
+   S(b,'M-6 -68L0 -38L7 -68',navy,3);
+   R(b,-11,-39,22,26,3,navy);R(b,-9,-34,18,18,2,ivory);
+   E(b,0,-29,7,7,j);R(b,-5,-23,10,3,1,j)
   }else{
-   P(b,'M-76 -64Q0 -35 76 -64L81 -39Q0 -12 -80 -39Z',cocoa);
-   P(b,'M-79 -22Q0 0 79 -22L79 -2Q0 21 -79 -2Z',cocoa);
-   pair(b,q=>P(q,'M0 -51L35 -90L69 -63Q34 -27 0 -51Z',cream));
-   flower(G(b,0,-51,1.45));E(b,-30,-22,5,5,white)
+   // Pinstriped waistcoat, pocket square and fob chain.
+   for(let x=-54;x<=54;x+=12)S(b,'M'+x+' -59L'+x+' 10',L(j,.1),1.3);
+   P(b,'M-46 -92L46 -92L0 -24Z',ivory);
+   pair(b,q=>{
+    P(q,'M35 -85L56 -73L39 -62L50 -57L0 -21Z',rim);
+    P(q,'M33 -85L53 -74L35 -63L46 -57L0 -24Z',shade);
+    S(q,'M2 -24L43 -57',L(j,.16),2);
+    P(q,'M0 -63Q36 -82 32 -62L30 -50Q27 -45 0 -56Z','#682739');
+    P(q,'M3 -61Q31 -77 30 -66L29 -54Q26 -51 2 -57Z','#a8464c');
+   });
+   R(b,-7,-66,14,14,4,'#87323f');
+   for(const y of [-14,4])E(b,0,y,6.5,6.5,gold);
+   P(b,'M29 -33L41 -44L44 -38L54 -42L58 -34Z',ivory);S(b,'M29 -32L59 -35',rim,4);
+   S(b,'M3 -12C21 12 54 7 59 -16',gold,2.5);E(b,59,-15,7,7,brass)
   }
  }
  function hat(q){
   if(k===9){
-   P(q,'M-54 153Q-36 89 0 78Q12 74 35 94L14 98Q35 117 50 151Z',plum);
-   P(q,'M-42 147Q-31 89 1 79L31 91L7 94Q30 123 35 151Z',j);
-   P(q,'M-37 134Q0 126 40 134L49 149L-48 151Z',gold);
-   star(q,-10,112,10,cream);star(q,9,125,4,gold);star(q,31,95,9,gold);
-   E(q,0,146,142,23,plum);E(q,0,143,141,19,j);
-   S(q,'M-67 147Q0 163 67 147',gold,2.2);E(q,0,139,15,15,gold);E(q,0,139,10,10,mint)
+   // A low peaked cap sits firmly between the horns.
+   P(q,'M-47 128Q-59 115 -41 108L-10 97Q0 93 10 97L41 108Q59 115 47 128L37 145L-37 145Z',shade);
+   P(q,'M-46 126Q-57 115 -39 109L-9 99Q0 96 9 99L39 109Q57 115 46 126L38 137Q0 130 -38 137Z',j);
+   S(q,'M-46 116Q0 99 46 116',light,1.8);
+   P(q,'M-40 130Q0 122 40 130L38 145Q0 139 -38 145Z',navy);
+   S(q,'M-38 136Q0 129 38 136',gold,2.5);
+   P(q,'M-44 142Q0 134 44 142Q39 158 22 156Q0 153 -22 156Q-39 158 -44 142Z',brass);
+   P(q,'M-45 141Q0 133 45 141Q38 156 22 154Q0 151 -22 154Q-38 156 -45 141Z',black);
+   P(q,'M-43 142Q-20 137 5 139L-12 151L-29 152Z','#2d3e51');
+   E(q,0,121,28,28,brass);E(q,0,120,27,27,gold);E(q,0,120,22,22,navy);
+   bank(G(q,0,120,.72),glint);
+   pair(q,u=>E(u,36,135,4.5,4.5,glint))
   }else if(k===10){
-   R(q,-47,111,94,42,12,'#e6cfba');
-   for(const [x,y,w,h] of [[-37,108,50,44],[-9,99,52,47],[21,100,47,43],[42,112,38,34]]){
-    E(q,x,y,w+4,h+4,'#ebd6c3');E(q,x,y-1,w,h,white)
-   }
-   R(q,-44,109,88,41,10,white);
-   for(const x of [-28,-10,10,28])S(q,'M'+x+' 118L'+x+' 139','#eddfd1',3);
-   R(q,-48,135,96,16,6,shade);R(q,-48,134,96,13,5,j);
-   berry(G(q,0,140,1.24))
-  }else{
+   // Low-profile headset with a double shell and a boom microphone.
+   S(q,'M-74 179C-77 135 -53 115 0 115C53 115 77 135 74 179',black,9);
+   S(q,'M-74 170C-73 130 -46 113 0 113C46 113 73 130 74 170',L(j,.2),4);
    pair(q,u=>{
-    S(u,'M17 138Q7 115 23 97',cocoa,5);
-    E(u,24,97,20,20,cocoa);E(u,22,94,6,6,'#a67958')
+    const c=G(u,70,184,1,1,8);
+    R(c,-11,-20,24,41,9,black);R(c,-7,-18,21,35,8,shade);R(c,-5,-17,18,32,7,j);
+    R(c,0,-10,9,18,4,navy);R(c,3,-6,3,10,1.5,mint);
+    S(c,'M-4 -15L-2 -16',pale,2);
    });
-   P(q,'M-49 156Q0 119 49 156L48 168Q0 138 -48 168Z',cocoa);
-   P(q,'M-46 154Q0 121 46 154L45 162Q0 134 -45 162Z',j);
-   flower(G(q,28,147,1.2))
+   S(q,'M71 192Q71 214 50 216L39 217',black,3.3);
+   R(G(q,38,217,1,1,-8),-10,-4.5,19,9,4,navy);E(q,34,216,3,3,mint)
+  }else{
+   const h=G(q,-3,139,1,1,-6);
+   E(h,0,5,103,14,'#89bdb8');
+   E(h,0,2,106,15,black);E(h,0,0,104,13,shade);
+   P(h,'M-32 -49L32 -49L28 -1Q0 5 -28 -1Z',black);
+   P(h,'M-29 -47L-15 -47L-13 -2L-25 -3Z','#273649');
+   P(h,'M-29 -17Q0 -12 29 -17L28 -5Q0 0 -28 -5Z',j);
+   S(h,'M-28 -6Q0 -1 28 -6',gold,1.4);
+   E(h,0,-48,64,11,shade);E(h,0,-49,61,8,navy);
+   R(h,12,-16,11,11,3,gold);R(h,14,-14,7,7,2,shade)
   }
+ }
+ function eyes(q){
+  if(k!==11)return;
+  S(q,'M43 7Q58 12 51 26Q47 35 39 37',brass,1.7);
+  const circle='M8 0C8 -10 16 -18 26 -18C36 -18 44 -10 44 0C44 10 36 18 26 18C16 18 8 10 8 0';
+  S(q,circle,'#865934',3.6);S(q,circle,gold,2.3);
+  S(q,'M14 -7Q16 -11 20 -12',ivory,1.7);E(q,44,6,5,5,brass)
  }
  function back(b){
-  if(k===11)pair(b,t=>{
-   const p=G(t,69,-36,1,1,-28);
-   E(p,41,-21,104,59,'#74c6c3');E(p,41,-24,101,54,'#d5f5f1');
-   E(p,56,-30,43,12,white);
-   E(p,25,16,78,46,'#74c6c3');E(p,25,13,76,42,'#bfeae4');
-   S(p,'M0 -2Q34 -15 60 -15M0 0L45 18','#8fcfcc',3)
-  })
+  if(k!==10)return;
+  const u=G(b,-67,-28,1,1,-8);
+  R(u,-38,-62,67,112,18,black);R(u,-36,-60,64,105,17,shade);
+  R(u,-40,-14,41,48,10,rim);S(u,'M-38 -2L-13 -2',pale,3);
+  R(u,-35,-3,5,12,2,brass)
  }
  function prop(q,held){
-  const t=G(q,held?-15:0,held?0:k===9?-20:-15,1,1,held?-12:0);
   if(k===9){
-   R(t,-5,-52,10,70,5,plum);R(t,-2,-52,4,70,2,tint);
-   E(t,0,16,13,13,gold);star(t,0,-60,32,'#ef9e39');star(t,0,-62,30,gold);star(t,0,-62,14,cream);
-   star(t,-33,-77,7,mint);star(t,29,-41,5,gold)
+   const t=G(q,held?-32:0,held?-22:-20,1,1,held?-8:0);
+   function bar(b){
+    P(b,'M-46 8L-39 -9L-21 -16L40 -16L47 0L33 10L-44 10Z','#a66727');
+    P(b,'M-45 7L-39 -9L27 -9L33 8Z','#efaa3e');
+    P(b,'M-39 -9L-21 -16L40 -16L27 -9Z','#ffeb9b');
+    P(b,'M27 -9L40 -16L46 0L33 8Z','#cc8232');
+    P(b,'M-26 -8L-13 -8L-23 7L-37 7Z','#ffd76f');
+    S(b,'M-38 -9L26 -9',ivory,1.8);
+    R(b,-9,-4,21,7,2,'#c88829');R(b,-7,-3,17,4,1,'#ffca58')
+   }
+   bar(G(t,0,10));bar(G(t,1,-16,.91));
+   P(t,'M-34 -46L-31 -37L-22 -34L-31 -31L-34 -22L-37 -31L-46 -34L-37 -37Z',glint)
   }else if(k===10){
-   P(t,'M-30 -23L30 -23L21 12Q0 19 -21 12Z',shade);
-   for(const x of [-21,-11,0,11,21])S(t,'M'+x+' -20L'+(.73*x)+' 11',tint,4);
-   E(t,0,-26,68,23,'#e5be98');E(t,0,-30,66,24,cream);
-   E(t,-2,-41,49,22,white);berry(G(t,-1,-55,1.28))
+   const t=G(q,held?-31:0,held?-26:-22,1,1,held?-9:0);
+   R(t,-44,-36,88,68,8,black);R(t,-43,-36,86,65,7,shade);
+   R(t,-39,-31,78,55,4,'#13283d');
+   for(const y of [-11,2,15])S(t,'M-33 '+y+'L33 '+y,'#274255',1.3);
+   for(const [x,y,l,a] of [[-28,7,11,1],[-17,5,9,0],[-6,0,16,1],[5,-5,10,0],[16,-11,15,1],[27,-18,10,1]]){
+    const c=a?mint:'#ff8179';R(t,x-3.3,y-l/2,6.6,l,1.2,c);R(t,x-.75,y-l/2-4,1.5,l+8,.65,c)
+   }
+   E(t,-31,-23,4,4,mint);R(t,-26,-24.5,13,3,1.5,pale);
+   R(t,-6,25,12,2,1,pale)
   }else{
-   R(t,-29,-37,58,52,16,'#ce7526');R(t,-28,-37,56,47,15,'#f7a932');
-   R(t,-27,-46,54,14,5,cocoa);R(t,-30,-40,60,10,5,gold);
-   R(t,-23,-36,10,20,5,gold);R(t,10,-35,9,14,5,gold);
-   R(t,-22,-20,44,19,5,cream);heart(t,0,-11,j)
+   const t=G(q,held?-29:0,held?-32:-33,1,1,held?-10:0);
+   P(t,'M-15 -24L-25 -41Q-20 -51 -8 -45Q-1 -54 6 -46Q17 -50 23 -43L12 -24Z',brass);
+   P(t,'M-10 -25L-20 -43L-6 -39L0 -48L7 -40L18 -44L10 -24Z',glint);
+   P(t,'M-12 -23C-39 -9 -55 34 -19 38Q0 43 22 38C52 33 39 -10 12 -23Z',brass);
+   P(t,'M-11 -23C-33 -4 -48 29 -18 34Q0 39 18 34C48 26 32 -6 11 -23Z','#efbd65');
+   P(t,'M-10 -20Q-40 8 -26 22Q-32 4 -4 -19Z',glint);
+   R(t,-17,-28,34,8,4,shade);S(t,'M12 -25Q26 -18 24 -10',j,4);
+   won(G(t,0,6,1.18),navy)
   }
  }
- return {jacket,hat,back,prop};
+ return {jacket,hat,eyes,back,prop};
 }

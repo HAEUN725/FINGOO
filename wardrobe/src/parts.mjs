@@ -10,9 +10,10 @@ const palette=[
 ['ac5937 464548 2b437a ffdb55 97d979 ffd2ab c693ff ff575e ff9ca6 73c6ff fff0d9','d89971 37363a 334c8d ffd94c 9eda70 ffcea1 c584fa f43e48 ff91b5 93cfff f9e7d5','b96436 3f3d42 3459b1 ffd13c 8fd45d fec69c b569ee f95061 ff8d99 56adfb f8e8d8','b86745 49484b 32477b ffda53 8cce70 ffe0c1 b881ff ff4953 ff9ca6 73b6ff fff0df'],
 ['313135 22456a ffda58 236349 e4c8a3 d1a2f8 e93239 ff9fb3 97d1fc d0cfd0 fff0d8','2b2b30 253e64 ffca41 286a46 e1bf91 c38af4 e82f38 ff91aa 89c0f6 c8c6c5 f8e9d2','35333b 335279 ffd149 2b7556 ca9663 be82ff f24549 ff9ab0 73bdfd b7bbbd e8daca','323236 1c3b67 ffd455 1b6847 e3c297 bf94ec d92831 ff91a4 76b1f7 96959c f9efdd']
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
-const chosen=[2,1,8,2,3,10,0,0,5,7,2];
+const financeColors=['#292f3b','#243957','#e8bb4f','#166256','#c6a98b','#8774b0','#a73646','#e48f9f','#618cc1','#83909d','#ece8df'];
+const chosen=[2,1,8,2,3,10,0,0,1,8,3];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
-export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['wizard','별빛 마법사 핀구'],['baker','딸기 파티시에 핀구'],['bee','꿀벌 탐험가 핀구']];
+export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['market','시황 캐스터 핀구'],['dividend','배당 부자 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
 function mix(x,y,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-t)+parseInt(y.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 const D=(c,t=.16)=>mix(c,'#10182c',t),L=(c,t=.13)=>mix(c,'#fffcf7',t);
@@ -22,14 +23,14 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
- const pants=turtle||wild?'#29364e':cut?'#93dfce':t;
- const shoe=wild?'#272836':turtle?L(j,.18):cut?W:sh;
+ const j=k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const pants=k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
+ const shoe=k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
  const accent=contrast===night?'#16795f':jade;
  const monogram=white?night:W;
  const dark=D(j,white?.17:.26),light=L(j,.07),stitch=cut&&white?'#bacacb':D(j,.43);
- root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
+ root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -73,9 +74,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
- const pants=turtle||wild?'#29364e':cut?'#93dfce':t;
- const shoe=wild?'#272836':turtle?L(j,.18):cut?W:sh;
+ const j=k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const pants=k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
+ const shoe=k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
  const accent=contrast===night?'#16795f':jade;
  const monogram=white?night:W;
@@ -86,7 +87,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
    for(const s of sides){
    const q='foot'+s; section='bottom';
-   if(k>=9)R(q,-28,-17,56,5,2,k===9?'#ffcf60':k===10?'#fffdf8':'#603a39');
+   if(k>=9)S(q,'M2 -22L2 -4',D(pants,.25),1.7);
    if(school){
     for(const x of [-18,-4,10,23])R(q,x,-22,4,24,1,L(pants,.10));
     for(const y of [-15,-6])R(q,-28,y,56,3,1,D(pants,.28));
@@ -106,7 +107,12 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     R(q,-29,-4,59,34,10,D(shoe,pj?.18:.39));
     R(q,-29,-7,59,31,12,shoe);
     P(q,'M-29 15C-29 0 29 0 30 15Q30 23 15 23L-15 23Q-29 23 -29 15Z',L(shoe,.08));
-    if(k>=9)E(q,0,7,12,12,k===9?'#ffcf60':k===10?'#ef5369':'#603a39');
+    if(k>=9){
+     S(q,'M-26 13Q0 19 27 13',D(shoe,.42),2.5);
+     S(q,'M-15 3Q0 0 15 3',L(shoe,.19),4);
+     if(k!==10)R(q,-7,0,14,5,1.8,'#e5bd79');
+     else S(q,'M-27 17Q0 22 28 17','#dce4e8',3);
+    }
     else if(pj)P(q,'M-22 17Q0 6 24 17Q15 23 -1 23Q-16 23 -22 17Z',D(shoe,.12));
     else{E(q,13,14,14,6,L(shoe,.22));S(q,'M-9 -2L9 -2M-11 3L11 3',school?(white?D(shoe,.42):L(shoe,.55)):D(shoe,.34),2.8)}
    }
@@ -221,7 +227,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  // Cuffs and hands use the same wrist transform, including the front layer.
  for(const s of sides){
   for(const wrist of ['wrist','cuff','nearHand']){
-   const q=wrist+s,trim=school||pj?piping:biz?W:wild?accent:D(j,.17);
+   const q=wrist+s,trim=k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17);
    const cuff=()=>{
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
@@ -285,7 +291,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    }
   });
  }
- section='eyes'; if(school||wild)slot('forearmL',()=>{
+ section='eyes'; if(k===11)slot('forearmL',()=>special.eyes(G('face',0,-1,1.95))); if(school||wild)slot('forearmL',()=>{
   const q=G('face',0,-1,1.95);
   pair(q,u=>{
    if(school){
@@ -332,7 +338,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   });
   function item(parent,held){
    const s=held?1:.93;
-   const q=held?parent:G(parent,0,biz?-64:turtle?-17:cut?-9:ant?-24:-8,s);
+   const q=held?parent:G(parent,0,k>=9?0:biz?-64:turtle?-17:cut?-9:ant?-24:-8,s);
    if(special){special.prop(q,held)}else if(biz){
     if(!held)S(q,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
     if(held)P(q,'M-20 -11Q-1 -6 20 -3Q18 10 2 10Q-18 11 -20 -11Z',green);
