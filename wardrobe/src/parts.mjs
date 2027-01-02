@@ -1,3 +1,4 @@
+import {follow} from './follow.mjs';
 import {makeSpecials} from './specials.mjs';
 import {makeCollection,cloth,legwear,footwear} from './collection.mjs';
 import {makeGacha} from './gacha.mjs';
@@ -37,6 +38,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  const monogram=white?night:W;
  const dark=D(j,white?.17:.26),light=L(j,.07),stitch=cut&&white?'#bacacb':D(j,.43);
  root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
+ root.tones.band=({9:'#22334a',11:'#fff2d3',13:'#f8dba7',14:night,16:'#694535',17:'#c8433b',18:night,19:'#30568d',20:'#fff1d4',21:'#163f47'})[k]||D(j,.23);
+ root.tones.braid=({9:'#eec36b',11:'#c18a46',13:'#c6874a',16:'#dbb475',17:'#f8ca70',20:'#ecb54c',21:'#f2bd55'})[k]||root.tones.trim;
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -63,7 +66,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
  const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
- const special=k>8?(k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L}):null;
+ const special=k>8?(k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L,sway:follow(root,G)}):null;
  const sides=['L','R'];
  section='back'; if(special)slot('armbackL',()=>special.back('torso')); if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -107,11 +110,21 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     R(q,-31,-7,62,31,12,shoe);
     P(q,'M-30 6Q0 11 30 6L30 12Q0 17 -30 12Z',k===20||k===21?'#f5cf7a':'#fff5de');
     if(k===17){
-     R(q,-14,-5,28,7,3,'#b64642')
+     R(q,-24,-3,48,8,4,'#b64642');
+     for(const x of [-11,0,11])E(q,x,13,7,8,'#dc9665')
     }else if(k===18){
-     R(q,-17,-4,34,6,2,'#324355')
+     R(q,-18,-5,36,8,3,'#324355');
+     for(const x of [-10,0,10])R(q,x-2,11,4,10,2,D(shoe,.29))
+    }else if(k===19){
+     P(q,'M-28 3L-21 -6L16 -6L28 3Q0 8 -28 3Z','#355482');
+     S(q,'M-9 -2L0 2L9 -2','#fff4da',3.5)
+    }else if(k===21){
+     P(q,'M-29 5Q-19 -6 -10 4Q0 13 10 4Q19 -6 29 5Q29 15 0 15Q-29 15 -29 5Z','#174854');
+     S(q,'M-24 5Q-20 1 -11 8Q0 16 11 8Q20 1 24 5','#eab756',3.5)
     }else if(k===20){
-     P(q,'M0 -9L10 1L0 11L-10 1Z','#94e0ee')
+     R(q,-24,-3,48,7,3,'#4a396e');
+     P(q,'M0 -9L10 1L0 11L-10 1Z','#94e0ee');
+     P(q,'M0 -9L10 1L0 1Z','#469ec7')
     }
    }else if(k>=12){
     const sole=k===13||k===16?D(shoe,.48):'#f7efda';
@@ -119,7 +132,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     R(q,-30,8,60,19,9,sole);
     P(q,'M-30 17L-29 4Q-28 -9 -15 -9L14 -9Q29 -8 30 12L30 17Q0 20 -30 17Z',shoe);
     if(k===13||k===16){
-     S(q,'M-23 6Q0 -1 23 6',D(shoe,.18),4)
+     S(q,'M-23 6Q0 -1 23 6',D(shoe,.26),4);
+     S(q,'M-10 -4L10 -4',k===13?'#dda564':'#b68861',3.5)
     }else{
      S(q,'M-9 -2L9 -2M-9 4L9 4',sole,3.5)
     }
@@ -136,8 +150,13 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     R(q,-29,-7,59,31,12,shoe);
     P(q,'M-29 15C-29 0 29 0 30 15Q30 23 15 23L-15 23Q-29 23 -29 15Z',L(shoe,.08));
     if(k>=9){
-     if(k===10)S(q,'M-26 20Q0 23 27 20','#e1e6eb',4);
-     else S(q,'M-14 3Q0 1 14 3',D(shoe,.25),4);
+     if(k===10){
+      S(q,'M-26 20Q0 23 27 20','#e1e6eb',4);
+      S(q,'M-16 1Q0 -2 16 1',L(j,.3),5)
+     }else{
+      R(q,-23,-2,46,9,4,D(shoe,.33));
+      R(q,-9,-4,18,12,3,'#e2ad59');R(q,-5,-1,10,6,1,shoe)
+     }
     }
     else if(pj)P(q,'M-22 17Q0 6 24 17Q15 23 -1 23Q-16 23 -22 17Z',D(shoe,.12));
     else{E(q,13,14,14,6,L(shoe,.22));S(q,'M-9 -2L9 -2M-11 3L11 3',school?(white?D(shoe,.42):L(shoe,.55)):D(shoe,.34),2.8)}
@@ -150,7 +169,13 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   if(cut)root.shapes.at(-1).stroke=fabricEdge;
   // Start the side shade below the moving sleeve seam.
   P(b,'M-39 -108L40 -108Q80 -76 79 1Q79 15 64 15Q2 21 -53 14Q-68 12 -66 -12C-66 -46 -78 -74 -39 -108Z',j);
-  if(special){special.jacket(b)}else if(!hoodie&&!pj){
+  if(special){
+   pair(b,t=>{
+    P(t,'M47 -87Q77 -66 78 -9L69 9Q58 6 59 -17Q60 -49 47 -87Z',D(j,.13));
+    P(t,'M56 -10Q68 -12 77 -22Q73 -10 56 -10Z',D(j,.22))
+   });
+   special.jacket(b)
+  }else if(!hoodie&&!pj){
    P(b,'M-40 -91L40 -91L0 -37Z',W);
    const tie=school?['#ad4037','#b32b3f','#c83b36','#28604d','#9a6d41','#714f96','#722236','#df7383','#578ece','#323643','#aa8960'][i]:original?'#222328':D(j,white?.44:.37);
    P(b,'M-5 -71L5 -71L10 -50L0 -37L-10 -50Z',tie);P(b,'M-12 -79L12 -79L5 -65L-5 -65Z',D(tie,.09));
@@ -255,6 +280,15 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   for(const wrist of ['wrist','cuff','nearHand']){
    const q=wrist+s,trim=k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17);
    const cuff=()=>{
+    if(special){
+     // Keep the facing and turned edge in the same coordinate space as the hoof.
+     const {band,braid}=root.tones;
+     P(q,'M-22.5 -16Q0 -10 22.5 -16L22.5 -1Q0 4 -22.5 -1Z',D(j,.35));
+     P(q,'M-22.5 -14Q0 -8 22.5 -14L22.5 -3Q0 2 -22.5 -3Z',band);
+     P(q,'M-22.5 -13Q0 -7 22.5 -13L22.5 -9Q0 -3 -22.5 -9Z',braid);
+     if(k===9||k===14||k===21)P(q,'M-22.5 -6Q0 -1 22.5 -6L22.5 -4Q0 1 -22.5 -4Z',braid);
+     return
+    }
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
    };
@@ -317,7 +351,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    }
   });
  }
- section='eyes'; if(k===11)slot('forearmL',()=>special.eyes(G('face',0,-1,1.95))); if(school||wild)slot('forearmL',()=>{
+ section='eyes'; if(k===10||k===11)slot('forearmL',()=>special.eyes(G('face',0,-1,1.95))); if(school||wild)slot('forearmL',()=>{
   const q=G('face',0,-1,1.95);
   pair(q,u=>{
    if(school){
@@ -337,8 +371,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   // place the item on the ground so the original contact poses stay intact.
   const hold=group('holding','torso',-54,-84);
   const floor=group('parked','stage',-171,518);
-  const dx=wild?9:biz?-62:-36;
-  const dy=biz?77:wild?58:56;
+  const dx=wild?9:biz?-62:special?-46:-36;
+  const dy=biz?77:wild?58:special?55:56;
   const hand=group('heldItem',hold,dx,dy);
   const anchored=group('support','torso',54,-84);
   slot('chinContact',()=>{
@@ -347,6 +381,10 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     S(hand,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
     P(hold,'M5 -16Q-58 -4 -83 66L-41 74Q-23 32 -5 9Z',j);
     P(hold,'M-78 53Q-61 64 -35 62L-38 68Q-63 70 -81 59Z',W)
+   }else if(special){
+    // Close the elbow on the body side of the grip, under the rolled cuff.
+    P(hold,'M9 -17C-23 -10 -49 11 -51 52Q-41 78 -16 75Q-4 73 -6 56L-4 5Z',dark);
+    P(hold,'M9 -17C-23 -10 -49 10 -51 49Q-40 73 -18 70Q-4 65 -6 52L-7 6Z',j);
    }else if(!wild){
     // The single outside curve wraps from shoulder to elbow to grip.
     if(cut)P(hold,'M5 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L-6 5Z',white?'#d6e0de':D(j,.19));
@@ -400,14 +438,24 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     if(held){P(t,'M-13 -11C-4 -17 13 -8 14 3C15 15 -3 19 -14 9Q-22 0 -13 -11Z',green)}
    }
   }
-  if(!biz)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#426e5b');
+  if(!biz&&!special)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#426e5b');
+  if(special){
+   P(hand,'M-14 -5Q-11 -22 6 -18Q24 -9 12 12L-7 12Z','#416958')
+  }
   item(hand,true);
   if(special){
-   // Sleeve wraps behind the item. Use the active top's trim when mixing.
-   P(hand,'M-34 -3Q-31 -16 -13 -16L-7 15Q-36 20 -34 -3Z',light);
-   S(hand,'M-15 -14Q-22 -2 -15 13',root.tones.trim,4);
-   P(hand,'M-15 -9C-11 -18 6 -18 12 -7Q20 9 5 16Q-15 20 -16 5Z','#396355');
-   P(hand,'M-14 -9C-9 -18 6 -17 12 -7Q16 3 8 10C1 16 -15 12 -14 -9Z',green);
+   // A short return hides the inner seam of the elbow when seen head on.
+   P(hand,'M10 -16Q39 -20 40 1Q41 25 10 20Z',dark);
+   P(hand,'M10 -16Q38 -20 39 -1Q38 16 10 15Z',light);
+   P(hand,'M11 -16Q19 -17 25 -16Q20 2 26 18L13 20Z',root.tones.band);
+   S(hand,'M21 -15Q16 1 22 17',root.tones.braid,4);
+   // These two colors belong to the selected top even if several
+   // outfits share the same trim in the source palette.
+   root.shapes.at(-2).cuffTone='band';
+   root.shapes.at(-1).cuffTone='braid';
+   // Only the curled end of the hoof crosses the face of the object.
+   P(hand,'M-14 -5C-13 -16 5 -18 13 -8C22 5 13 18 -2 18Q-17 17 -14 -5Z','#396355');
+   P(hand,'M-14 -5C-12 -16 5 -17 12 -8C20 4 10 13 -2 13Q-16 13 -14 -5Z',green);
   }else if(k>=5&&!wild){
    P(hand,'M-34 -8Q-31 -19 -12 -16L-7 14Q-36 20 -34 -8Z',light);
    S(hand,'M-13 -16Q-21 -3 -13 14',dark,4);

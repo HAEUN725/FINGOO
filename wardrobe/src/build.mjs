@@ -31,7 +31,7 @@ function mapColors(f,s,o,slot){
   if(!s[a])continue;
   const values=f.variants.map(v=>v.map.get(o.id)[a].color);
   if(slot==='prop'&&['holding','heldItem','support'].includes(o.parent)){
-   let found=['fabric','dark','light','edge','trim','accent'].find(t=>f.variants.every((v,i)=>v.tones[t]===values[i]));
+   let found=o.cuffTone||['fabric','dark','light','edge','trim','accent'].find(t=>f.variants.every((v,i)=>v.tones[t]===values[i]));
    if(f.k===6&&o.parent==='holding'&&values[10]==='#d6e0de')found='edge';
    if(f.k===2&&o.parent==='holding'&&values[0]==='#fffdf8')found='trim';
    if(found){paint(s,a,'shirt_'+found);continue}
@@ -83,6 +83,16 @@ for(const orig of shared){
   paint(s,'fill','shirt_fabric');paint(s,'stroke','shirt_edge');bind(s,'top_cut');
  }
  if(/^(silhouette|sidePlane)/.test(id)){layer='legs';paint(s,'fill','leg_'+id)}
+ // Only the inside of the sleeve casts a shadow. Reuse the two moving
+ // vertices between the cuff and elbow, under the actual fabric.
+ if(/^arm[LR]$/.test(id)){
+  const hem={...s,id:'fold'+id.at(-1),closed:false,points:s.points.slice(3,5),
+   stroke:{color:'#293449',thickness:5.5,cap:'round',join:'round'}};
+  delete hem.fill;
+  paint(hem,'stroke','shirt_dark');
+  bind(hem,'sleeveFold');
+  put(hem,'arms');
+ }
  if(/^(arm[LR]|palm|fixedHoof)/.test(id))layer='arms';
  if(/^horn/.test(id)){if(id.startsWith('hornTip'))layer='tips';else {layer='horns';bind(s,'noHat')}}
  if(/^(Cheek|eye|cheerEye|smileEye|shut|nose|Muzzle)/.test(id))layer='face';
@@ -92,8 +102,9 @@ for(const orig of shared){
 }
 for(const f of all){
  const local=new Set();byFamily[f.id]=local;
- for(const t of ['fabric','dark','light','accent','edge','trim'])tone(f,'top','shirt_'+t,f.variants.map(v=>v.tones[t]));
+ for(const t of ['fabric','dark','light','accent','edge','trim','band','braid'])tone(f,'top','shirt_'+t,f.variants.map(v=>v.tones[t]));
  for(const id of ['silhouette','sidePlaneL','sidePlaneR'])tone(f,'bottom','leg_'+id,f.variants.map(v=>v.map.get(id).fill.color));
+ if(f.k>8)for(const variant of byId.get(f.id).variants)variant.top.sleeveFold=1;
  const slots=new Set(['top','bottom','shoes']);
  for(const g of f.groups.filter(g=>!coreIds.has(g.id))){
   local.add(g.id);
@@ -122,6 +133,13 @@ for(const [i,a] of all[0].animations.entries()){
  const fixed=(target,on)=>tracks.push({target,property:'opacity',keyframes:[{frame:0,value:+on}]});
  fixed('useL',!carry.has(i));fixed('useR',!two.has(i));
  tracks.push(...tracks.filter(t=>/^arm[LR]#/.test(t.target)).map(t=>({...t,target:t.target.replace('arm','armback')})));
+ // Include the tangent handles on the Bezier, including the mirrored
+ // and occupied-arm branches. Ignore the two unused handles.
+ for(const t of tracks.slice()){
+  const m=/^arm([LR])#p0_([34])$/.exec(t.target);
+  if(!m||(m[2]==='3'?/^in/:/^out/).test(t.property))continue;
+  tracks.push({...t,target:'fold'+m[1]+'#p0_'+(m[2]-3)});
+ }
  tracks.push(...tracks.filter(t=>animated.has(t.target.split('#')[0])).map(t=>({...t,target:'alt_'+t.target})));
  for(const f of all){
   for(const t of f.animations[i].tracks){
