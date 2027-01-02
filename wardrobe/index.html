@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>핀구 옷장 · FINGOO</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="#91dbcf" d="M7 13 1 17l6 5q0 12 13 12t13-12l6-5-6-4Q20 0 7 13"/><path fill="#f5cd8c" d="M11 15Q2 11 13 3L12 9L15 11ZM29 15Q38 11 27 3L28 9L25 11Z"/><path d="M15 17v3m10-3v3" stroke="#184740" stroke-width="2.5" stroke-linecap="round"/><rect x="13" y="21" width="14" height="9" rx="4" fill="#fff5da"/><path d="M17 25h1m4 0h1" stroke="#966e51" stroke-width="2" stroke-linecap="round"/></svg>FINGOO <span>핀구 옷장</span></div>
+<button class="download" id="download" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>RIV 다운로드</button></header>
+<section id="app" aria-busy="true"><article>
+<div class="stage"><div class="stagebar"><strong id="label"></strong><button id="reset" title="첫 조합으로 초기화"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>초기화</button></div>
+<canvas width="918" height="945" aria-label="핀구 모션 미리보기"></canvas>
+<div class="stagebottom"><button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>랜덤 코디</button><span id="mix"></span></div>
+<div id="loading" role="status">핀구를 불러오고 있어요…</div></div>
+<div class="playbar"><button id="prev" aria-label="이전 동작">‹</button><button id="play" aria-label="일시정지">Ⅱ</button><button id="next" aria-label="다음 동작">›</button><select id="motion" aria-label="동작 선택"></select><span id="num"></span></div>
+</article>
+<aside><div class="title"><div id="tabs"><button id="sub">구독 스킨</button><button id="gacha">가챠 스킨</button></div><small id="count">8종 × 11색</small></div>
+<div id="sets"></div><div class="palette" id="mainpalette"></div>
+<div class="title"><h2>파츠 조합</h2><button id="restore">이 세트로 복원</button></div>
+<div id="parts"></div>
+</aside></section>
+<section class="tray"><div class="title"><h2>동작 목록 <span>28</span></h2><small>동작 중에도 옷을 바꿀 수 있어요</small></div><div id="motions"></div></section>
+<footer><span>현재 코디가 RIV 파일의 기본값으로 저장돼요.</span><button id="master">기본 RIV 받기</button></footer></main>
+<div id="popup" hidden></div><div role="status" id="toast" hidden></div>
+<script src="runtime/rive.js"></script><script type="module" src="app.mjs"></script></body></html>
