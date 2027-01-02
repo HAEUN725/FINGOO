@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {finish} from './finish.mjs';
 const keys=['top','bottom','shoes','hat','eyes','back','prop'];
 const catalog=all.map(f=>({id:f.id,category:f.k>8?'gacha':'subscription',label:f.label,hero:f.hero,variants:f.variants.map(({name,slug,swatch})=>({name,slug,swatch}))}));
+const byId=new Map(catalog.map(item=>[item.id,item]));
 const defaults={},vars=new Map(),nodes={},strokes={};
 
 const root={artboard:{name:'FINGOO',width:612,height:630},groups:[],shapes:[],animations:[],viewModel:'Fingoo',viewModelInstance:'Current'};
@@ -19,7 +20,7 @@ const paint=(s,a,key)=>{
 function tone(f,slot,name,values){
  const key=reg(name,'color','#ffffff');
  for(let i=0;i<11;i++){
-  const p=catalog[f.k-1].variants[i];
+  const p=byId.get(f.id).variants[i];
   (p[slot]??={})[key]=values[i];
  }
  return key
@@ -113,7 +114,7 @@ for(const f of all){
   bind(s,slot+'_'+f.id);
   put(s,layer);
  }
- catalog[f.k-1].slots=[...slots];
+ byId.get(f.id).slots=[...slots];
 }
 root.shapes=Object.values(stacks).flat();
 for(const [i,a] of all[0].animations.entries()){
