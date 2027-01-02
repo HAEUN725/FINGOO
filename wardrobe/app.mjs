@@ -38,7 +38,7 @@ function dots(target,f,i,click){
 }
 async function start(){
  const embedded=window.bundle;
- const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=legends2').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=legends2').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=legends2').then(r=>r.json())]);
+ const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=sleeve3').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=sleeve3').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=sleeve3').then(r=>r.json())]);
  if(db.length!==original.byteLength)throw Error('RIV version mismatch');
  if(embedded)rive.RuntimeLoader.setWasmBinary(embedded.wasm);
  else rive.RuntimeLoader.setWasmUrl(new URL('runtime/rive.wasm',location.href).href);
