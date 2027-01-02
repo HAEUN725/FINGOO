@@ -12,18 +12,18 @@ const names={
  ant:{top:'개미 후디',bottom:'개미 바지',shoes:'개미 운동화',hat:'뒤집은 모자',prop:'스마트폰'},
  beast:{top:'야수 집업',bottom:'야수 바지',shoes:'야수 구두',eyes:'선글라스',prop:'노트북'},
  vault:{top:'은행 제복',bottom:'제복 바지',shoes:'제복 구두',hat:'은행 정모',prop:'골드바'},
- market:{top:'방송 재킷',bottom:'슬랙스',shoes:'로퍼',hat:'방송 헤드셋',eyes:'캐스터 하프 프레임',back:'테크 백팩',prop:'시세 차트'},
+ wizard:{top:'초승달 로브',bottom:'마법사 바지',shoes:'버클 단화',hat:'달빛 마법 모자',eyes:'금테 안경',back:'마법 장부',prop:'황금 모래시계'},
  dividend:{top:'핀스트라이프 조끼',bottom:'정장 팬츠',shoes:'옥스퍼드화',hat:'실크햇',back:'오페라 망토',eyes:'금테 외알안경',prop:'원화 주머니'},
  compound:{top:'작업용 멜빵',bottom:'데님 팬츠',shoes:'작업화',hat:'밀짚모자',back:'수확 바구니',prop:'복리 화분'},
  detective:{top:'트렌치코트',bottom:'체크 팬츠',shoes:'더비 슈즈',hat:'체크 헌팅캡',back:'탐정 케이프',prop:'원화 돋보기'},
  luckycat:{top:'방울 망토',bottom:'복냥이 바지',shoes:'방울 단화',hat:'삼색 고양이 모자',back:'삼색 꼬리',prop:'행운 금화'},
  orbit:{top:'우주복 상의',bottom:'우주복 하의',shoes:'우주 부츠',hat:'우주 헬멧',back:'로켓 추진기',prop:'상승 로켓'},
  courier:{top:'배달부 재킷',bottom:'배달부 반바지',shoes:'배달부 단화',hat:'날개 우편 모자',back:'우편 날개',prop:'배당 봉투'},
- diamond:{top:'HOLD 저지와 다이아 장갑',bottom:'트레이닝 팬츠',shoes:'코트화',hat:'다이아 비니',eyes:'결의에 찬 눈썹',back:'응원 머플러',prop:'보유 주식 증서'},
+ diamond:{top:'크라바트 재킷',bottom:'괴도 팬츠',shoes:'괴도 구두',hat:'깃털 페도라',eyes:'괴도 가면',back:'밤하늘 망토',prop:'블루 다이아'},
  dragon:{top:'엽전 후디',bottom:'아기 용 바지',shoes:'아기 용 부츠',hat:'아기 용 후드',back:'용 꼬리',prop:'금빛 여의주'},
  saver:{top:'리본 카디건',bottom:'코튼 팬츠',shoes:'메리제인',hat:'체리 베레모',back:'가죽 책가방',prop:'돼지저금통'},
  racer:{top:'레이싱 재킷',bottom:'레이싱 팬츠',shoes:'레이싱화',hat:'레이싱 헬멧',back:'레이싱 스카프',prop:'체크 깃발'},
- whale:{top:'고래 후디',bottom:'조거 팬츠',shoes:'러닝화',hat:'고래 모자',back:'고래 꼬리',prop:'지폐 다발'}
+ fox:{top:'여우 매듭 저고리',bottom:'구미호 바지',shoes:'꽃신',hat:'여우 후드',back:'아홉 꼬리',prop:'상승 차트 부채'}
 };
 const popup=$('#popup'),play=$('#play');
 let timer;
@@ -38,7 +38,7 @@ function dots(target,f,i,click){
 }
 async function start(){
  const embedded=window.bundle;
- const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=grip1').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=grip1').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=grip1').then(r=>r.json())]);
+ const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=legends2').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=legends2').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=legends2').then(r=>r.json())]);
  if(db.length!==original.byteLength)throw Error('RIV version mismatch');
  if(embedded)rive.RuntimeLoader.setWasmBinary(embedded.wasm);
  else rive.RuntimeLoader.setWasmUrl(new URL('runtime/rive.wasm',location.href).href);
@@ -46,9 +46,9 @@ async function start(){
  await new Promise((ok,fail)=>{player=new rive.Rive({canvas:$('canvas'),buffer:original.slice(0),stateMachine:'Motion',autoBind:true,autoplay:true,onLoad:ok,onLoadError:fail})});
  const vm=player.viewModelInstance,inputs=player.stateMachineInputs('Motion');
  const {catalog,keys,motions}=db;
- const arrivals=new Set(['luckycat','orbit','courier','diamond','dragon']);
+ const arrivals=new Set(['wizard','fox','diamond']);
  const initial=new URLSearchParams(location.search).get('skin');
- let k=Math.max(0,catalog.findIndex(f=>f.id===initial)),i=catalog[k].hero,look=preset(db,k,i),motion=0,paused=false;
+ let k=Math.max(0,catalog.findIndex(f=>f.id===({market:"wizard",whale:"fox"}[initial]||initial))),i=catalog[k].hero,look=preset(db,k,i),motion=0,paused=false;
  const rows={};
  function update(){
   popup.hidden=true;
