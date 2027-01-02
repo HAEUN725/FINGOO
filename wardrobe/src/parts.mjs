@@ -1,3 +1,4 @@
+import {makeLegends} from './legends.mjs';
 import {makeDiamond} from './diamond.mjs';
 import {gripArt,handPaint} from './grips.mjs';
 import {makeTrio} from './trio.mjs';
@@ -17,11 +18,11 @@ const palette=[
 ['313135 22456a ffda58 236349 e4c8a3 d1a2f8 e93239 ff9fb3 97d1fc d0cfd0 fff0d8','2b2b30 253e64 ffca41 286a46 e1bf91 c38af4 e82f38 ff91aa 89c0f6 c8c6c5 f8e9d2','35333b 335279 ffd149 2b7556 ca9663 be82ff f24549 ff9ab0 73bdfd b7bbbd e8daca','323236 1c3b67 ffd455 1b6847 e3c297 bf94ec d92831 ff91a4 76b1f7 96959c f9efdd']
 ].map(k=>k.map(str=>str.split(' ').map(c=>'#'+c)))
 const financeColors=['#292f3b','#304561','#e8bb4f','#216457','#c6a98b','#8774b0','#a73646','#e48f9f','#648dc1','#83909d','#ece8df'];
-const chosen=[2,1,8,2,3,10,0,0,1,8,3,7,3,6,8,4,10,6,2,1,3];
+const chosen=[2,1,8,2,3,10,0,0,1,5,3,7,3,6,6,4,10,6,2,1,3];
 const slugs={'갈색':'brown','검정':'black','남색':'navy','녹색':'green','베이지':'beige','보라':'purple','와인':'wine','핑크':'pink','하늘색':'sky','회색':'gray','흰색':'white','노랑':'yellow','빨강':'red'};
-export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['market','시황 캐스터 핀구'],['dividend','배당 부자 핀구'],
+export const outfits=[['base','기본'],['bluechip','우량주 수집가 핀구'],['broker','증권맨 핀구'],['moon','달나라 핀구'],['hold','존버 핀구'],['turtle','거북이 핀구'],['cut','칼손절러 핀구'],['ant','개미 투자자 핀구'],['beast','야수 트레이더 핀구'],['vault','금고지기 핀구'],['wizard','장투 마법사 핀구'],['dividend','배당 부자 핀구'],
  ['saver','저축왕 핀구'],['compound','복리 농부 핀구'],['racer','상한가 레이서 핀구'],
- ['whale','고래 투자자 핀구'],['detective','자산 탐정 핀구'],
+ ['fox','불장 구미호 핀구'],['detective','자산 탐정 핀구'],
  ['luckycat','복냥이 핀구'],['orbit','떡상 우주인 핀구'],['courier','배당 배달부 핀구'],
  ['diamond','다이아손 핀구'],['dragon','재물룡 핀구']];
 const W='#fffdf8',jade='#62e3b1',night='#222b40',green='#52816e';
@@ -33,7 +34,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const j=k===10||k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
  const pants=k>=12?legwear(k,j):k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
  const shoe=k>=12?footwear(k,j):k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
@@ -41,9 +42,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  const monogram=white?night:W;
  const dark=D(j,white?.17:.26),light=L(j,.07),stitch=cut&&white?'#bacacb':D(j,.43);
  root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
- root.tones.band=({9:'#22334a',11:'#fff2d3',13:'#f8dba7',14:night,16:'#694535',17:'#c8433b',18:night,19:'#30568d',12:'#fff7e8',20:'#252841',21:D(j,.22)})[k]||D(j,.23);
- root.tones.braid=({9:'#eec36b',11:'#c18a46',13:'#c6874a',16:'#dbb475',17:'#f8ca70',12:'#f3c7ad',20:'#8bd1e8',21:L(j,.3)})[k]||root.tones.trim;
- Object.assign(root.tones,handPaint(k===20));
+ root.tones.band=({10:'#312744',15:'#fff4df',9:'#22334a',11:'#fff2d3',13:'#f8dba7',14:night,16:'#694535',17:'#c8433b',18:night,19:'#30568d',12:'#fff7e8',20:'#252841',21:D(j,.22)})[k]||D(j,.23);
+ root.tones.braid=({10:'#f3c070',15:'#cd784a',9:'#eec36b',11:'#c18a46',13:'#c6874a',16:'#dbb475',17:'#f8ca70',12:'#f3c7ad',20:'#8bd1e8',21:L(j,.3)})[k]||root.tones.trim;
+ Object.assign(root.tones,handPaint);
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -70,8 +71,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
  const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
- const customShoes=[12,20,21].includes(k);
- const special=k>8?(k===20?makeDiamond:customShoes?makeTrio:k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L,sway:follow(root,G)}):null;
+ const legend=k===10||k===15,customShoes=legend||[12,20,21].includes(k);
+ const special=k>8?(legend?makeLegends:k===20?makeDiamond:customShoes?makeTrio:k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L,sway:follow(root,G)}):null;
  const sides=['L','R'];
  section='back'; if(special)slot('armbackL',()=>special.back('torso')); if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -88,7 +89,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   const [school,biz,pj,cas,turtle,cut,ant,wild]=Array.from({length:8},(_,i)=>k===i+1);
  const hoodie=k>=4,white=i===10,zip=cut||wild,original=i===chosen[k-1];
  const [fabric,t,sh,a]=palette[Math.min(k-1,3)].map(row=>row[i]);
- const j=k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
+ const j=k===10||k>=12?cloth(k,i):k>=9?financeColors[i]:cut&&white?'#f7f8f7':fabric,cap=cut?'#8ad8c4':a;
  const pants=k>=12?legwear(k,j):k>=9?D(j,k===10?.44:.2):turtle||wild?'#29364e':cut?'#93dfce':t;
  const shoe=k>=12?footwear(k,j):k>=9?D(j,.67):wild?'#272836':turtle?L(j,.18):cut?W:sh;
  const piping=white?D(j,.35):W,contrast=[2,4,8,9,10].includes(i)?night:W;
@@ -150,13 +151,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     R(q,-29,-7,59,31,12,shoe);
     P(q,'M-29 15C-29 0 29 0 30 15Q30 23 15 23L-15 23Q-29 23 -29 15Z',L(shoe,.08));
     if(k>=9){
-     if(k===10){
-      S(q,'M-26 20Q0 23 27 20','#e1e6eb',4);
-      S(q,'M-16 1Q0 -2 16 1',L(j,.3),5)
-     }else{
       R(q,-23,-2,46,9,4,D(shoe,.33));
       R(q,-9,-4,18,12,3,'#e2ad59');R(q,-5,-1,10,6,1,shoe)
-     }
     }
     else if(pj)P(q,'M-22 17Q0 6 24 17Q15 23 -1 23Q-16 23 -22 17Z',D(shoe,.12));
     else{E(q,13,14,14,6,L(shoe,.22));S(q,'M-9 -2L9 -2M-11 3L11 3',school?(white?D(shoe,.42):L(shoe,.55)):D(shoe,.34),2.8)}
@@ -283,7 +279,6 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     if(special){
      // Keep the facing and turned edge in the same coordinate space as the hoof.
      const {band,braid}=root.tones;
-     if(k===20)special.glove(q);
      P(q,'M-22.5 -16Q0 -10 22.5 -16L22.5 -1Q0 4 -22.5 -1Z',D(j,.35));
      P(q,'M-22.5 -14Q0 -8 22.5 -14L22.5 -3Q0 2 -22.5 -3Z',band);
      P(q,'M-22.5 -13Q0 -7 22.5 -13L22.5 -9Q0 -3 -22.5 -9Z',braid);
@@ -298,7 +293,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    else cuff();
   }
  }
- section='hat'; if(special){slot('eyeL',()=>special.hat(G('headArt',158,0),k===10?group('hat_band','headArt',158,4):null))}else if(pj||cas||ant){
+ section='hat'; if(special){slot('eyeL',()=>special.hat(G('headArt',158,0)))}else if(pj||cas||ant){
   // Keep the tips and outer silhouette of the original horns. At the base,
   // thread them through a curved opening between crown and trim.
   const q=G('headArt',158,0);
@@ -369,9 +364,9 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  });
  section='prop'; if(biz||k>=5){
   // Use a bent, foreshortened sleeve for carrying. On two-hand gestures
-  // stow the certificate on the chest and set the other items down.
+  // park the item on the floor and let both wrists take the gesture.
   const hold=group('holding','torso',-54,-84);
-  const floor=k===20?group('parked','torso',0,-23):group('parked','stage',-171,518);
+  const floor=group('parked','stage',-171,518);
   const grip=gripArt(k,{root,P,S,G});
   const dx=wild?9:biz?-62:-48;
   const dy=biz?68:wild?58:56;
@@ -441,7 +436,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    const supportPalm=group('supportPalm',hand);
    grip.farHand(supportPalm)
   }
-  if(k!==20)E(floor,0,1,wild?152:biz?114:90,13,'#e4eae7');
+  E(floor,0,1,wild?152:biz?114:90,13,'#e4eae7');
   item(floor,false);
   // Solve in torso space. The existing cuff, grip and prop keep their own
   // local artwork. The jacket's shoulder stays planted under the chin.

@@ -1,86 +1,74 @@
-// Diamond hands: a falling market on the certificate, a closed lock and
-// faceted mitts. The certificate stays on the character in two-hand poses.
-export function makeDiamond(k,{P,S,R,E,G,pair,j,D,L,sway}){
- const ice='#d4faff',aqua='#73d6f2',blue='#489fdb',cobalt='#326bb4',
-  ink='#182f50',white='#fffaf0',dark=D(j,.38),shade=D(j,.23),light=L(j,.16);
- function stone(q){
-  P(q,'M-18 -3L-11 -12L11 -12L18 -3L0 15Z',cobalt);
-  P(q,'M-18 -3L-11 -12L11 -12L18 -3Z',ice);
-  P(q,'M-18 -3L-8 -3L0 15Z',blue);
-  P(q,'M-8 -3L0 -12L8 -3L0 15Z',aqua);
-  P(q,'M11 -12L18 -3L8 -3Z',blue)
+export function makeDiamond(k,kit){
+ const {P,S,E,R,G,pair,j,D,L,sway}=kit;
+ const milk='#fff7e8',ink='#242842',sky='#8bd1e8',ice='#d8f6f7';
+ const edge=D(j,.44),shade=D(j,.24),soft=L(j,.18),pale=L(j,.48);
+ // A narrow rolled sole with a single vamp. Keep the strap clear of the toes.
+ function shoe(t){
+  const upper=D(j,.54);
+  R(t,-30,1,60,29,11,'#1d2033');
+  R(t,-30,-6,60,30,12,upper);
+  P(t,'M-29 10Q0 1 29 10L28 16Q0 8 -28 16Z',shade);
+  S(t,'M-11 1L11 1',sky,3)
  }
- function glove(t){
-  // Same mount for resting, folded and face-covering hand layers.
-  P(t,'M-23 -5L23 -5L25 10L16 27L0 32L-16 27L-25 10Z',cobalt);
-  P(t,'M-23 -4L22 -4L22 9L0 28L-24 9Z',blue);
-  P(t,'M-23 -3L22 -3L22 9L-24 9Z',ice);
-  P(t,'M-10 9L0 -3L11 9L0 28Z',aqua);
-  P(t,'M-23 -3L-10 9L-24 9Z',aqua);
-  P(t,'M11 9L22 -3L22 9Z',blue);
-  P(t,'M-10 9L11 9L0 21Z','#aaf0fc')
+ function jacket(b){
+  // Flat satin lapels with a soft silk cravat gathered under the chin.
+  P(b,'M-38 -87L38 -87L15 15L-15 15Z',ink);
+  pair(b,t=>{
+   P(t,'M19 -83L59 -77L39 -53L52 -48L7 16Z',edge);
+   P(t,'M20 -82L55 -78L35 -54L47 -49L9 9Z',soft);
+   S(t,'M50 -73L35 -54L45 -49L14 -1',pale,2);
+   for(const y of [-13,4])E(t,36,y,6.6,6.6,sky)
+  });
+  P(b,'M-27 -79Q0 -69 27 -79L12 -57L22 -26L0 -13L-22 -26L-12 -57Z','#b0c7dc');
+  P(b,'M-27 -79Q0 -69 27 -79L10 -57L17 -30L-2 -19L-15 -29L-10 -57Z',milk);
+  P(b,'M-2 -52L7 -35L-4 -27Z','#d2e2eb');
+  E(b,0,-58,22,21,ink);E(b,0,-59,13,14,sky)
  }
  function hat(q){
-  // A soft training beanie, with the folded brim seated between the horns.
-  const b=G(q,-1,144,1,1,-3);
-  P(b,'M-55 -8C-53 -42 -26 -58 2 -57C31 -57 52 -40 55 -8Z',shade);
-  P(b,'M-50 -13Q-40 -58 3 -57Q43 -55 53 -11Z',j);
-  pair(b,t=>S(t,'M11 -55Q27 -49 29 -18',shade,2.7));
-  P(b,'M-56 -8Q0 -16 56 -8L49 10Q0 4 -49 10Z','#8fc4c3');
-  P(b,'M-59 -16Q-58 -24 -47 -24Q0 -30 47 -24Q59 -23 59 -16L58 1Q58 10 47 6Q0 0 -47 6Q-59 9 -59 1Z',dark);
-  P(b,'M-59 -16Q-58 -24 -47 -24Q0 -30 47 -24Q59 -23 59 -16L58 0Q0 -7 -58 0Z',light);
-  pair(b,t=>{
-   for(let x=24;x<53;x+=7)S(t,'M'+x+' -19L'+x+' -7',j,2.6)
-  });
-  R(b,-19,-26,38,26,6,ink);stone(G(b,0,-13,.78))
+  const h=G(q,-2,145,1,1,-9);
+  // The lower plane of the felt brim sits across the two horn roots.
+  P(h,'M-59 -3Q0 -21 56 2L55 11Q0 3 -52 13Z','#8bbebd');
+  P(h,'M-77 -1Q-68 -20 -12 -22Q51 -20 76 1Q80 8 64 9Q-7 1 -62 10Q-82 10 -77 -1Z',ink);
+  P(h,'M-76 -2Q-62 -21 -6 -23Q55 -20 76 1Q45 -9 -6 -7Q-49 -6 -76 4Z',shade);
+  P(h,'M-52 -9L-41 -50Q-39 -62 -24 -60C-9 -58 -8 -53 6 -56Q40 -64 42 -45L50 -8Q0 -19 -52 -9Z',edge);
+  P(h,'M-44 -20L-38 -50Q-36 -58 -25 -56Q-3 -46 12 -52Q31 -57 35 -47L43 -17Z',j);
+  P(h,'M-49 -30Q-10 -43 47 -27L49 -13Q1 -23 -52 -10Z',sky);
+  P(h,'M-49 -19Q-12 -32 49 -18L50 -10Q-5 -21 -52 -8Z','#5589ae');
+  P(h,'M-76 1Q-6 -26 76 3C77 18 44 5 6 6C-30 5 -83 19 -76 1Z',ink);
+  const plume=sway(h,31,-15,6);
+  P(plume,'M31 -15Q32 -47 68 -52Q66 -38 54 -34L60 -34Q53 -22 31 -15Z',ice);
+  P(plume,'M31 -15Q43 -36 59 -44Q44 -30 39 -17Z',sky);
+  E(h,33,-17,13,13,ink);E(h,33,-17,7,7,ice)
  }
  function eyes(q){
-  // Determined brows remain independent of blinking and gaze.
-  pair(q,t=>S(t,'M19 -16L33 -20','#244847',3.9))
- }
- function jacket(q){
-  P(q,'M-75 1Q0 10 75 1L74 12Q0 23 -74 12Z',shade);
-  S(q,'M-65 8Q0 16 65 8',aqua,3);
-  P(q,'M-61 -87L61 -87Q54 -49 0 -48Q-54 -49 -61 -87Z',dark);
-  P(q,'M-59 -87L59 -87Q49 -55 0 -54Q-49 -55 -59 -87Z',light);
-  S(q,'M-46 -71Q0 -51 46 -71',aqua,6);
-  // The short jersey wordmark is geometry, independent of font support.
-  const t=G(q,0,-23,1.02);
-  const c=['#f2bf55','#ceab81','#f4efe6','#ed939a'].includes(j)?ink:white;
-  S(t,'M-38 -11L-38 11M-26 -11L-26 11M-37 0L-26 0',c,5);
-  S(t,'M-17 -6Q-17 -12 -11 -12Q-5 -12 -5 -6L-5 6Q-5 12 -11 12Q-17 12 -17 6L-17 -5.9',c,5);
-  S(t,'M4 -11L4 11L15 11M24 11L24 -11L29 -11Q38 -11 38 0Q38 11 29 11L24.1 11',c,5)
- }
- function shoe(t){
-  R(t,-31,4,62,26,10,ink);
-  R(t,-31,-7,62,31,12,light);
-  P(t,'M-30 14Q0 8 30 14L30 21Q0 27 -30 21Z',ice);
-  S(t,'M-11 -2L11 -2M-10 5L10 5',ink,3.3)
+  // Leave the expression layer, pupils and blinks visible inside the mask.
+  pair(q,t=>{
+   P(t,'M0 -5C14 -26 37 -13 55 -23Q56 13 32 18Q18 20 7 8L0 7Z',ink);
+   P(t,'M10 -2C12 -13 24 -13 40 -13Q44 10 28 14Q10 14 10 -2Z','#adddd8');
+   S(t,'M35 -15Q45 -15 50 -17',sky,2.2)
+  })
  }
  function back(b){
-  const scarf=sway(b,50,-68,7,2);
-  P(scarf,'M48 -64Q101 -47 145 -62Q144 -28 166 -20Q106 -10 48 -46Z',shade);
-  P(scarf,'M46 -69C109 -56 117 -118 171 -100L153 -82L163 -63C117 -78 97 -8 46 -41Z',dark);
-  P(scarf,'M49 -67C105 -59 116 -116 171 -100L153 -82L160 -69C123 -81 94 -19 48 -49Z',j);
-  S(scarf,'M129 -98L136 -69M141 -100L147 -70',aqua,5)
+  const cape=sway(b,0,-59,4.7);
+  P(cape,'M-67 -88C-128 -27 -101 2 -167 20Q-131 58 -72 43Q-21 36 0 47Q75 69 166 19Q131 18 114 -17L69 -88Z',ink);
+  P(cape,'M-65 -74Q-129 54 -38 31Q66 27 154 24Q77 62 5 43Q-33 33 -72 40Q-125 52 -157 24Q-123 30 -65 -74Z','#578cb9');
+  pair(cape,t=>{
+   P(t,'M45 -81Q79 -73 114 -110Q97 -64 89 -54Q107 -1 153 22Q113 29 64 10Z',edge);
+   P(t,'M75 -55Q101 1 133 22Q111 28 96 22Z',j);
+   P(t,'M76 -70L107 -99L90 -61Z',sky)
+  })
  }
  function prop(q,held){
-  if(!held){
-   // The slim chest wallet covers only the lettering while the hands
-   // are busy. It also works with non-diamond tops.
-   R(q,-47,-24,94,48,9,ink);R(q,-44,-21,88,42,7,dark)
-  }
-  const a=held?G(q,-36,-24,1,1,-6):G(q,0,-1,.79,.57);
-  R(a,-45,-36,90,72,9,ink);R(a,-42,-33,84,65,6,white);
-  R(a,-36,-27,72,8,3,j);R(a,-34,-25,26,4,2,ink);
-  // Two rallies interrupt the decline. The lock remains closed.
-  S(a,'M-34 -8L-24 3L-15 -4L-6 10L2 4L9 13',cobalt,5);
-  P(a,'M10 4L12 19L-2 16Z',cobalt);
-  S(a,'M17 -7L17 -13C17 -25 33 -25 33 -13L33 -7',ink,4);
-  R(a,13,-10,24,18,4,'#eda63d');E(a,25,-3,6,6,ink);R(a,23,-3,4,6,2,ink);
-  if(!held){
-   S(q,'M-39 14L39 14',aqua,4)
-  }
+  // A single large brilliant cut with a low, broad table.
+  const a=G(q,held?-17:0,held?-36:-44,1,1,held?-14:0);
+  P(a,'M-49 -12L-29 -36L29 -36L49 -12L0 44Z','#3664a4');
+  P(a,'M-49 -12L-29 -36L29 -36L49 -12Z','#bbf4fb');
+  P(a,'M-49 -12L-19 -12L0 44Z','#60b4da');
+  P(a,'M-19 -12L0 44L19 -12Z','#83ddf1');
+  P(a,'M-29 -36L0 -36L-19 -12Z','#77cde5');
+  P(a,'M0 -36L29 -36L19 -12Z',ice);
+  P(a,'M19 -12L29 -36L49 -12Z','#64b3db');
+  P(a,'M-19 -12L-6 -29L9 -12Z','#e5ffff')
  }
- return {hat,eyes,back,glove,prop,shoe,jacket}
+ return {hat,eyes,shoe,jacket,prop,back}
 }

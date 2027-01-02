@@ -5,9 +5,10 @@ export function cloth(k,i){
  if(k===17&&i===10)return '#f7ead3';
  if(k===18&&i===6)return '#e26041';
  if(k===19&&i===2)return '#f5c252';
- if(k===20&&i===1)return '#274575';
+ if(k===20&&i===1)return '#34385f';
  if(k===21&&i===3)return '#398f80';
- if(k===15&&i===8)return '#617fc2';
+ if(k===15&&i===6)return '#dd5638';
+ if(k===10&&i===5)return '#7258a5';
  if(k===12&&i===7)return '#e58991';
  return palette[i]
 }
@@ -54,13 +55,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    P(b,'M16 -47L46 -51L37 -22Z',tint);
    S(b,'M-66 10Q0 19 66 10',ink,9);
    R(b,-12,7,24,13,3,'#b1bac0');R(b,-7,10,14,7,2,ink)
-  }else if(k===15){
-   P(b,'M-69 -77Q-65 -47 -10 -41L0 -34L10 -41Q65 -47 69 -77L30 -88L-30 -88Z',dark);
-   P(b,'M-68 -79Q-57 -51 -8 -48L0 -42L8 -48Q57 -51 68 -79L26 -88L-26 -88Z',light);
-   P(b,'M-48 13Q-39 -33 0 -33Q39 -33 48 13Q0 21 -48 13Z',cream);
-   pair(b,t=>{S(t,'M35 -50L38 -22',w,4);E(t,38,-21,8,8,cream)});
-   P(b,'M-26 1Q-13 -7 0 1Q13 8 26 1Q14 15 0 7Q-14 0 -26 1Z','#8cbacf');
-   coin(b,0,-46,11)
   }else{
    // Belted coat, dark scarf and broad folded lapels.
    P(b,'M-40 -84L40 -84L0 -29Z',felt);
@@ -109,19 +103,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    P(q,'M-51 136Q-42 116 -4 120L-27 153Q-48 156 -51 136Z','#557186');
    P(q,'M-20 151L1 120L10 121L-9 145Z','#557186');
    S(q,'M-47 134Q0 111 47 134','#8199ab',2.5)
-  }else if(k===15){
-   const spout=G(sway(q,0,101,11,2),0,103,.87);
-   P(spout,'M-3 3Q-4 -12 -17 -12C-32 -14 -23 -31 -10 -24Q-2 -20 0 -10Q2 -25 14 -30C29 -35 32 -15 17 -15Q4 -14 3 3Z','#81b6db');
-   pair(q,t=>P(t,'M41 127Q65 126 82 155Q71 168 50 153Z',dark));
-   P(q,'M-61 151C-54 114 -35 99 0 99C35 99 54 114 61 151L53 159Q0 140 -53 159Z',j);
-   pair(q,t=>{
-    P(t,'M46 120Q63 138 58 152L48 147Q52 131 46 120Z',dark);
-    E(t,31,129,7,9,faceMark);E(t,39,138,12,6,'#e9a9a5')
-   });
-   P(q,'M-58 153Q0 120 58 153L54 160Q0 143 -54 160Z',cream);
-   for(const x of [-28,-14,0,14,28]){
-    const y=137+x*x*.0048;S(q,'M'+x+' '+y+'L'+x+' '+(y+12),'#e4d5b9',1.55)
-   }
   }else{
    // Deerstalker with a tied crown and woven check.
    pair(q,t=>{
@@ -151,7 +132,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    })
   }
   if(k===14)b=sway(b,49,-62,8,2);
-  if(k===15)b=sway(b,56,39,8);
   if(k===13){
    const a=G(b,-84,-21,1,1,-9);
    const wheat=sway(a,-27,-43,7);
@@ -169,12 +149,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    P(b,'M22 -80C102 -63 106 -106 169 -81L152 -66L164 -45C115 -60 97 -14 29 -45Z',dark);
    P(b,'M22 -80C102 -63 106 -106 169 -81L152 -66L162 -50C113 -65 97 -22 29 -49Z',j);
    S(b,'M140 -86L135 -54M125 -85L120 -51',tint,7)
-  }else if(k===15){
-   P(b,'M14 39Q99 43 133 -32Q154 41 64 54L19 55Z',dark);
-   P(b,'M17 32Q101 34 132 -42Q140 33 60 47L19 49Z',j);
-   P(b,'M125 -16Q84 -42 109 -87Q138 -82 136 -50Q156 -80 190 -60Q180 -20 133 -16Z',dark);
-   P(b,'M125 -24Q87 -48 109 -87Q138 -82 136 -50Q156 -80 190 -60Q180 -26 133 -24Z',j);
-   S(b,'M89 32Q109 26 121 9',light,5)
   }
  }
  function prop(q,held){
@@ -192,14 +166,6 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    S(a,'M0 -84L0 32',ink,7);
    R(a,-75,-80,75,50,1,cream);check(a,-75,-80,6,4,12.5);
    E(a,0,-85,11,11,gold)
-  }else if(k===15){
-   const a=G(q,held?-36:0,held?-19:-29,1,1,held?-10:0);
-   R(a,-44,-20,88,49,4,'#41795e');
-   R(a,-44,-24,88,47,4,'#c7dec0');
-   R(a,-44,-29,88,46,4,'#589a7a');
-   R(a,-39,-24,78,36,3,'#9fcda4');
-   E(a,-15,-6,31,31,'#599570');won(G(a,-15,-6,.63),cream);
-   R(a,8,-29,18,58,1,'#f3d28d')
   }else{
    const a=G(q,held?-3:26,held?0:-29,1,1,held?-35:-27);
    S(a,'M0 -37L0 32',felt,13);
