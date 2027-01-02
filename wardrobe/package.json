@@ -1,0 +1,1 @@
+{"name":"fingoo-wardrobe","private":true,"type":"module","scripts":{"build":"node --max-old-space-size=4300 src/build.mjs","start":"python3 -m http.server 8080 -d docs"},"dependencies":{"rive-mcp-server":"0.13.1","@rive-app/canvas":"2.61.0"}}
