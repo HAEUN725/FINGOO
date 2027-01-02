@@ -110,7 +110,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     if(k>=9){
      S(q,'M-26 13Q0 19 27 13',D(shoe,.42),2.5);
      S(q,'M-15 3Q0 0 15 3',L(shoe,.19),4);
-     if(k!==10)R(q,-7,0,14,5,1.8,'#e5bd79');
+     S(q,'M-20 10Q-15 6 -7 7',L(shoe,.32),3);
+     if(k!==10){R(q,-8,-2,16,7,2,'#d69e56');R(q,-7,-2,14,4,2,'#ffe298')}
      else S(q,'M-27 17Q0 22 28 17','#dce4e8',3);
     }
     else if(pj)P(q,'M-22 17Q0 6 24 17Q15 23 -1 23Q-16 23 -22 17Z',D(shoe,.12));
@@ -229,6 +230,12 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   for(const wrist of ['wrist','cuff','nearHand']){
    const q=wrist+s,trim=k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17);
    const cuff=()=>{
+    if(special){
+     P(q,'M-22 -13Q0 -8 22 -13L22 -1Q0 4 -22 -1Z',D(j,.27));
+     S(q,'M-20 -10Q0 -6 20 -10',trim,3.6);
+     S(q,'M-19 -4Q0 0 19 -4',k===10?L(j,.45):trim,2);
+     return
+    }
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -1Q0 4 -22.5 -1Z',D(j,.18));
     P(q,'M-22.5 -8Q0 -3 22.5 -8L22.5 -4Q0 1 -22.5 -4Z',trim)
    };
@@ -237,7 +244,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    else cuff();
   }
  }
- section='hat'; if(special){slot('eyeL',()=>special.hat(G('headArt',158,0)))}else if(pj||cas||ant){
+ section='hat'; if(special){slot('eyeL',()=>special.hat(G('headArt',158,0),k===10?group('hat_band','headArt',158,4):null))}else if(pj||cas||ant){
   // Keep the tips and outer silhouette of the original horns. At the base,
   // thread them through a curved opening between crown and trim.
   const q=G('headArt',158,0);
@@ -376,7 +383,14 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
   }
   if(!biz)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#426e5b');
   item(hand,true);
-  if(k>=5&&!wild){
+  if(special){
+   // Sleeve wraps behind the item. Use the active top's trim when mixing.
+   P(hand,'M-34 -3Q-31 -16 -13 -16L-7 15Q-36 20 -34 -3Z',light);
+   S(hand,'M-15 -14Q-22 -2 -15 13',root.tones.trim,4);
+   P(hand,'M-15 -9C-11 -18 6 -18 12 -7Q20 9 5 16Q-15 20 -16 5Z','#396355');
+   P(hand,'M-14 -9C-9 -18 6 -17 12 -7Q16 3 8 10C1 16 -15 12 -14 -9Z',green);
+   S(hand,'M-9 -8Q-6 -12 0 -11','#6c9b84',3)
+  }else if(k>=5&&!wild){
    P(hand,'M-34 -8Q-31 -19 -12 -16L-7 14Q-36 20 -34 -8Z',light);
    S(hand,'M-13 -16Q-21 -3 -13 14',dark,4);
    P(hand,'M-15 -13C-9 -18 7 -16 11 -7Q18 10 1 16Q-14 19 -16 4Z',green)

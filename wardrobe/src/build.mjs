@@ -41,7 +41,7 @@ function mapColors(f,s,o,slot){
   paint(s,a,paths.get(tag));
  }
 }
-const slotOrder=['shell','backArm','legs','pants','feet','jacket','arms','cuff','carry','head','hat','tips','specialHat','face','eyes','fore','front','floor'];
+const slotOrder=['shell','backArm','legs','pants','feet','jacket','arms','cuff','carry','head','band','horns','hat','tips','specialHat','face','eyes','fore','front','floor'];
 const stacks=Object.fromEntries(slotOrder.map(k=>[k,[]]));
 const armNames=new Set(),animated=new Set(),byFamily={};
 for(const g of groups){
@@ -83,7 +83,7 @@ for(const orig of shared){
  }
  if(/^(silhouette|sidePlane)/.test(id)){layer='legs';paint(s,'fill','leg_'+id)}
  if(/^(arm[LR]|palm|fixedHoof)/.test(id))layer='arms';
- if(/^horn/.test(id)){if(id.startsWith('hornTip'))layer='tips';else bind(s,'noHat')}
+ if(/^horn/.test(id)){if(id.startsWith('hornTip'))layer='tips';else {layer='horns';bind(s,'noHat')}}
  if(/^(Cheek|eye|cheerEye|smileEye|shut|nose|Muzzle)/.test(id))layer='face';
  if(/^(forearm|nearPalm|mark|dot)/.test(id))layer='fore';
  if(/^(arm[LR]|forearm)/.test(id))paint(s,'fill','shirt_fabric');
@@ -103,6 +103,7 @@ for(const f of all){
   const slot=o.id.split('_')[0],s=structuredClone(o);
   slots.add(slot);s.id=unique(f,s.id);s.parent=unique(f,s.parent);
   let layer={top:'jacket',shoes:'feet',bottom:'pants',back:o.parent.startsWith('top_')?'jacket':'shell',prop:'carry',eyes:'eyes',hat:f.k>8?'specialHat':'hat'}[slot];
+  if(o.parent==='hat_band')layer='band';
   if(/^(wrist|cuff)/.test(o.parent))layer='cuff';
   if(o.parent.startsWith('nearHand'))layer='front';
   if(slot==='prop'&&!['holding','support'].includes(o.parent))layer='floor';
