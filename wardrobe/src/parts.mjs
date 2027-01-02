@@ -1,3 +1,5 @@
+import {makeDiamond} from './diamond.mjs';
+import {gripArt,handPaint} from './grips.mjs';
 import {makeTrio} from './trio.mjs';
 import {follow} from './follow.mjs';
 import {makeSpecials} from './specials.mjs';
@@ -41,6 +43,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  root.tones={fabric:j,dark,light,edge: white?'#cad8d6':D(j,.19),trim:k>=12?'#fff3db':k===9?'#edc875':k===10?W:k===11?'#e6d8bd':school||pj?piping:biz?W:wild?accent:D(j,.17),accent};
  root.tones.band=({9:'#22334a',11:'#fff2d3',13:'#f8dba7',14:night,16:'#694535',17:'#c8433b',18:night,19:'#30568d',12:'#fff7e8',20:'#252841',21:D(j,.22)})[k]||D(j,.23);
  root.tones.braid=({9:'#eec36b',11:'#c18a46',13:'#c6874a',16:'#dbb475',17:'#f8ca70',12:'#f3c7ad',20:'#8bd1e8',21:L(j,.3)})[k]||root.tones.trim;
+ Object.assign(root.tones,handPaint(k===20));
  const byId=id=>root.shapes.find(s=>s.id===id);
  const fill=(id,color)=>byId(id).fill={color};
  const slot=(id,fn)=>{
@@ -67,8 +70,8 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  }
  // The white fabric needs a quiet edge against the player's pale canvas.
  const fabricEdge={color:white?'#cad8d6':D(j,.19),thickness:2.15,cap:'round',join:'round'};
- const trio=[12,20,21].includes(k);
- const special=k>8?(trio?makeTrio:k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L,sway:follow(root,G)}):null;
+ const customShoes=[12,20,21].includes(k);
+ const special=k>8?(k===20?makeDiamond:customShoes?makeTrio:k>=17?makeSpecials:k>=12?makeCollection:makeGacha)(k,{P,S,E,R,G,pair,j,cap,D,L,sway:follow(root,G)}):null;
  const sides=['L','R'];
  section='back'; if(special)slot('armbackL',()=>special.back('torso')); if(turtle)slot('armbackL',()=>{
   const q=G('torso',-57,-34);
@@ -106,7 +109,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    if(pj)R(q,-28,-15,56,4,1,original?'#ffcad7':L(pants,.48));
    if(biz||wild)S(q,'M1 -22L1 2',D(pants,.25),1.5);
    section='shoes'; const sneaker=cas||turtle||cut||ant;
-   if(trio){
+   if(customShoes){
     special.shoe(q)
    }else if(k>=17){
     const base=k===18?'#324355':'#e3d4b9';
@@ -280,6 +283,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     if(special){
      // Keep the facing and turned edge in the same coordinate space as the hoof.
      const {band,braid}=root.tones;
+     if(k===20)special.glove(q);
      P(q,'M-22.5 -16Q0 -10 22.5 -16L22.5 -1Q0 4 -22.5 -1Z',D(j,.35));
      P(q,'M-22.5 -14Q0 -8 22.5 -14L22.5 -3Q0 2 -22.5 -3Z',band);
      P(q,'M-22.5 -13Q0 -7 22.5 -13L22.5 -9Q0 -3 -22.5 -9Z',braid);
@@ -365,49 +369,44 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
  });
  section='prop'; if(biz||k>=5){
   // Use a bent, foreshortened sleeve for carrying. On two-hand gestures
-  // place the item on the ground so the original contact poses stay intact.
+  // stow the certificate on the chest and set the other items down.
   const hold=group('holding','torso',-54,-84);
-  const floor=group('parked','stage',-171,518);
-  const dx=wild?9:biz?-62:special?-46:-36;
-  const dy=biz?77:wild?58:special?55:56;
+  const floor=k===20?group('parked','torso',0,-23):group('parked','stage',-171,518);
+  const grip=gripArt(k,{root,P,S,G});
+  const dx=wild?9:biz?-62:-48;
+  const dy=biz?68:wild?58:56;
   const hand=group('heldItem',hold,dx,dy);
   const anchored=group('support','torso',54,-84);
   slot('chinContact',()=>{
    if(biz){
     // The briefcase handle passes behind both the sleeve and the palm.
-    S(hand,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
-    P(hold,'M5 -16Q-58 -4 -83 66L-41 74Q-23 32 -5 9Z',j);
-    P(hold,'M-78 53Q-61 64 -35 62L-38 68Q-63 70 -81 59Z',W)
-   }else if(special){
-    // Close the elbow on the body side of the grip, under the rolled cuff.
-    P(hold,'M9 -17C-23 -10 -49 11 -51 52Q-41 78 -16 75Q-4 73 -6 56L-4 5Z',dark);
-    P(hold,'M9 -17C-23 -10 -49 10 -51 49Q-40 73 -18 70Q-4 65 -6 52L-7 6Z',j);
+    S(hand,'M-22 26L-22 5Q-22 -2 -13 -2L13 -2Q22 -2 22 5L22 26',D(cap,.47),7);
+    P(hold,'M5 -16Q-58 -4 -83 57L-41 65Q-23 32 -5 9Z',j);
+    P(hold,'M-78 44Q-61 55 -35 53L-38 59Q-63 61 -81 50Z',W)
    }else if(!wild){
-    // The single outside curve wraps from shoulder to elbow to grip.
-    if(cut)P(hold,'M5 -18C-34 -12 -77 13 -74 51Q-73 79 -42 73L-26 40L-6 5Z',white?'#d6e0de':D(j,.19));
-    P(hold,'M5 -18C-34 -11 -75 14 -72 51Q-71 78 -42 72L-26 40L-4 5Z',j);
-    P(hold,'M-72 48Q-66 70 -44 65L-42 72Q-71 78 -72 48Z',dark);
+    // Start under the chin and turn toward the palm from below.
+    P(hold,'M9 -17C-27 -13 -52 16 -52 54Q-49 82 -19 80Q-3 77 -4 56L-5 5Z',dark);
+    P(hold,'M9 -17C-24 -10 -51 14 -52 51Q-48 77 -19 74Q-5 70 -6 51L-6 6Z',j);
    }else{
     P(hold,'M5 -16C-34 -8 -68 38 -55 64Q-45 84 -11 70L-9 37L-4 16Z',j);
     P(hold,'M-56 51Q-44 71 -15 60L-11 70Q-58 86 -56 51Z',dark);
     if(wild){
      P(hold,'M-31 39Q-2 27 14 47L14 72Q-17 81 -43 70Z',light);
-     P(anchored,'M-5 -16C34 -8 68 38 55 64Q45 84 11 70L9 37L4 16Z',j);
+     P(anchored,'M-5 -16C34 -8 68 38 55 64Q45 84 2 74L-2 39L4 16Z',j);
      S(anchored,'M42 40Q49 60 31 68',accent,3);
     }
    }
   });
   function item(parent,held){
    const s=held?1:.93;
-   const q=held?parent:G(parent,0,k>=9?0:biz?-64:turtle?-17:cut?-9:ant?-24:-8,s);
+   const q=held?(biz?G(parent,0,16):parent):G(parent,0,k>=9?0:biz?-64:turtle?-17:cut?-9:ant?-24:-8,s);
    if(special){special.prop(q,held)}else if(biz){
     if(!held)S(q,'M-18 13L-18 -2Q-18 -10 -10 -10L10 -10Q18 -10 18 -2L18 13',D(cap,.47),7);
-    if(held)P(q,'M-20 -11Q-1 -6 20 -3Q18 10 2 10Q-18 11 -20 -11Z',green);
     R(q,-43,9,86,60,8,D(cap,.45));R(q,-41,10,82,55,7,cap);
     R(q,-43,9,86,32,7,D(cap,.45));P(q,'M-43 20Q-43 9 -34 9L34 9Q43 9 43 20L43 32Q0 41 -43 32Z',L(cap,.05));
     R(q,-7,29,14,20,3,'#f6bb49');R(q,-7,29,14,9,3,'#ffcf67');
    }else if(turtle){
-    const t=G(q,held?-229:-247,-480,1.8,1.8,0);
+    const t=G(q,held?-278:-247,held?-491:-480,1.8,1.8,0);
     P(t,'M123.5 250Q137 253 151.5 250L148.5 274.1C148.2 278.5 127.6 278.5 126.7 274Z','#d8e5d9');
     P(t,'M129.3 252L151.5 250L148.5 273.6C148.2 276.2 138 277.5 131.6 275.6Z',W);
     P(t,'M124.1 248L125 245Q125.3 243.6 127 243.4Q137 241.8 148 243.5Q150 243.9 150.5 248Z','#25483d');
@@ -415,51 +414,35 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
     for(let a=0;a<3;a++)R(t,135+a*4.2,267-a*2,2.6,4.8+2*a,.55,'#31845e');
     S(t,'M135 264L138 261L142 262L146 258','#31845e',1.6);P(t,'M143 258L148 257L147 262Z','#31845e')
    }else if(cut){
-    const t=G(q,held?-213:-193,-447,1.7);
+    const t=G(q,held?-213:-193,held?-453:-447,1.7);
     P(t,'M80 227L147 249L131 255L126 269L111 255Z','#bbcfda');
     P(t,'M80 227L147 249L131 255Z','#fbfdfd');P(t,'M80 227L125 259L109 261Z','#f5f9fc');
     P(t,'M109 261L125 259L126 269Z','#91acbe');
     S(t,'M80 227L147 249L131 255M80 227L109 261L125 259','#96afbf',1.15)
    }else if(ant){
-    const t=G(q,held?-19:-28,held?-56:-56,1.78,1.78,held?-9:0);
+    const t=G(q,held?-54:-28,held?-65:-56,1.78,1.78,held?-8:0);
     R(t,-1,0,31,46,4.6,'#68737e');R(t,0,.3,29.7,45.1,4.6,'#303a41');R(t,1.3,1.4,27,42.5,3.45,'#19282c');R(t,10,2.6,9,1.7,.8,'#0f171f');
     P(t,'M4 28L11 18L15 21L24 10L24 33L4 33Z','#203f3a');
     S(t,'M5 26L11 18.2L15.6 21.6L23 10.8','#60eda7',2.15);P(t,'M17.8 10.8L24.2 8.4L24.1 15.2Z','#60eda7');
     [4,8,6,9,12].forEach((h,i)=>R(t,6+i*4,37-h,2,h,.6,'#346356'));R(t,10.5,41,9,1,.5,'#94a5a6')
    }else{
-    const t=G(q,held?-5:-61,0,1.04);
+    const t=G(q,held?-13:-61,0,1.04);
     P(t,'M-4 0L23 -2L34 -49Q35 -55 42 -55L124 -55Q130 -55 128 -49L116 4Q115 9 108 9L20 9Q0 8 -4 4Z','#646d79');
     P(t,'M27 1L37 -49Q38 -52 42 -52L122 -52Q126 -52 124 -48L113 1Z','#9da7b2');
     P(t,'M-3 0L116 0L114 5L12 5Q0 5 -3 0Z','#d1d5dd');
     bull(G(t,65,-36,1.03),W,'#9da7b2');
-    if(held){P(t,'M-13 -11C-4 -17 13 -8 14 3C15 15 -3 19 -14 9Q-22 0 -13 -11Z',green)}
    }
   }
-  if(!biz&&!special)P(hand,'M-18 -11C-13 -26 9 -25 16 -9L17 12Q4 24 -13 13Q-21 2 -18 -11Z','#426e5b');
-  if(special){
-   P(hand,'M-14 -5Q-11 -22 6 -18Q24 -9 12 12L-7 12Z','#416958')
-  }
+  grip.rear(hand);
   item(hand,true);
-  if(special){
-   // A short return hides the inner seam of the elbow when seen head on.
-   P(hand,'M10 -16Q39 -20 40 1Q41 25 10 20Z',dark);
-   P(hand,'M10 -16Q38 -20 39 -1Q38 16 10 15Z',light);
-   P(hand,'M11 -16Q19 -17 25 -16Q20 2 26 18L13 20Z',root.tones.band);
-   S(hand,'M21 -15Q16 1 22 17',root.tones.braid,4);
-   // These two colors belong to the selected top even if several
-   // outfits share the same trim in the source palette.
-   root.shapes.at(-2).cuffTone='band';
-   root.shapes.at(-1).cuffTone='braid';
-   // Only the curled end of the hoof crosses the face of the object.
-   P(hand,'M-14 -5C-13 -16 5 -18 13 -8C22 5 13 18 -2 18Q-17 17 -14 -5Z','#396355');
-   P(hand,'M-14 -5C-12 -16 5 -17 12 -8C20 4 10 13 -2 13Q-16 13 -14 -5Z',green);
-  }else if(k>=5&&!wild){
-   P(hand,'M-34 -8Q-31 -19 -12 -16L-7 14Q-36 20 -34 -8Z',light);
-   S(hand,'M-13 -16Q-21 -3 -13 14',dark,4);
-   P(hand,'M-15 -13C-9 -18 7 -16 11 -7Q18 10 1 16Q-14 19 -16 4Z',green)
+  grip.front(hand);
+  if(wild){
+   // The underside is pinned to the same rigid laptop as the near grip.
+   const supportPalm=group('supportPalm',hand);
+   grip.farHand(supportPalm)
   }
-  if(wild){const supportPalm=group('supportPalm','torso');P(supportPalm,'M54 -27Q68 -39 81 -33Q86 -18 70 -13Q52 -11 54 -27Z',green)}
-  E(floor,0,1,wild?152:biz?114:90,13,'#e4eae7');item(floor,false);
+  if(k!==20)E(floor,0,1,wild?152:biz?114:90,13,'#e4eae7');
+  item(floor,false);
   // Solve in torso space. The existing cuff, grip and prop keep their own
   // local artwork. The jacket's shoulder stays planted under the chin.
   const sleeves=root.shapes.filter(s=>s.parent===hold||s.parent===anchored);
@@ -497,7 +480,7 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
    const move=(px,py)=>[cs*px-sn*py+tx, sn*px+cs*py+ty];
    const [hx,hy]=move(dx-54,dy-84);
    const out={[hand]:{x:hx+54,y:hy+84,rotation:rot}};
-   if(wild)out.supportPalm={x:tx,y:ty,rotation:rot};
+
    for(const shape of sleeves){
     const side=shape.parent===anchored?1:-1;
     const origin=54*side;
@@ -506,14 +489,14 @@ export function dress(k,{root,group,path,oval,line},i=chosen[k-1],bottom=k,bi=ch
      // curves from the sleeve edges to keep the white stripe tucked in.
      const outer=sleeves[0]===shape;
      const local=(a,b)=>{const [x,y]=move(a-54,b-84);return [x+54,y+84]};
-     const l=local(-83,66),r=local(-41,74);
+     const l=local(-83,57),r=local(-41,65);
      const upper=[5,-16],lower=[-5,9];
      const a=[-58+x*.41,-4+y*.13],b=[-23+x*.3,32+y*.44];
      const on=(p,q,d,v)=>p.map((z,i)=>z*(1-v)**2+2*q[i]*v*(1-v)+d[i]*v*v);
      const left=v=>on(l,a,upper,v),right=v=>on(r,b,lower,v);
      const pts=outer?[upper,l,r,lower]:[left(.10),right(.146),right(.075),left(.052)];
      const controls=outer?[[a,'out'],[a,'in'],[b,'out'],[b,'in']]:[
-      [local(-61,64),'out'],[local(-61,64),'in'],[local(-63,70),'out'],[local(-63,70),'in']
+      [local(-61,55),'out'],[local(-61,55),'in'],[local(-63,61),'out'],[local(-63,61),'in']
      ];
      pts.forEach(([x,y],n)=>{
       const [[cx,cy],tag]=controls[n];

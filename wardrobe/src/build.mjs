@@ -30,8 +30,9 @@ function mapColors(f,s,o,slot){
  for(const a of ['fill','stroke']){
   if(!s[a])continue;
   const values=f.variants.map(v=>v.map.get(o.id)[a].color);
+  if(o.cuffTone){paint(s,a,'shirt_'+o.cuffTone);continue}
   if(slot==='prop'&&['holding','heldItem','support'].includes(o.parent)){
-   let found=o.cuffTone||['fabric','dark','light','edge','trim','accent'].find(t=>f.variants.every((v,i)=>v.tones[t]===values[i]));
+   let found=['fabric','dark','light','edge','trim','accent'].find(t=>f.variants.every((v,i)=>v.tones[t]===values[i]));
    if(f.k===6&&o.parent==='holding'&&values[10]==='#d6e0de')found='edge';
    if(f.k===2&&o.parent==='holding'&&values[0]==='#fffdf8')found='trim';
    if(found){paint(s,a,'shirt_'+found);continue}
@@ -42,7 +43,7 @@ function mapColors(f,s,o,slot){
   paint(s,a,paths.get(tag));
  }
 }
-const slotOrder=['shell','backArm','legs','pants','feet','jacket','arms','cuff','carry','head','band','horns','hat','tips','specialHat','face','eyes','fore','front','floor'];
+const slotOrder=['shell','backArm','legs','pants','feet','jacket','pocket','arms','cuff','carry','head','band','horns','hat','tips','specialHat','face','eyes','fore','front','floor'];
 const stacks=Object.fromEntries(slotOrder.map(k=>[k,[]]));
 const armNames=new Set(),animated=new Set(),byFamily={};
 for(const g of groups){
@@ -102,10 +103,12 @@ for(const orig of shared){
 }
 for(const f of all){
  const local=new Set();byFamily[f.id]=local;
- for(const t of ['fabric','dark','light','accent','edge','trim','band','braid'])tone(f,'top','shirt_'+t,f.variants.map(v=>v.tones[t]));
+ for(const t of ['fabric','dark','light','accent','edge','trim','band','braid','palm','shadow','plane','table'])tone(f,'top','shirt_'+t,f.variants.map(v=>v.tones[t]));
  for(const id of ['silhouette','sidePlaneL','sidePlaneR'])tone(f,'bottom','leg_'+id,f.variants.map(v=>v.map.get(id).fill.color));
  if(f.k>8)for(const variant of byId.get(f.id).variants)variant.top.sleeveFold=1;
  const slots=new Set(['top','bottom','shoes']);
+ const pocket=new Set(['parked']);
+ if(f.k===20)for(const g of f.groups)if(pocket.has(g.parent))pocket.add(g.id);
  for(const g of f.groups.filter(g=>!coreIds.has(g.id))){
   local.add(g.id);
   root.groups.push({...g,id:unique(f,g.id),parent:unique(f,g.parent)});
@@ -115,12 +118,12 @@ for(const f of all){
   const slot=o.id.split('_')[0],s=structuredClone(o);
   slots.add(slot);s.id=unique(f,s.id);s.parent=unique(f,s.parent);
   let layer={top:'jacket',shoes:'feet',bottom:'pants',back:o.parent.startsWith('top_')?'jacket':'shell',prop:'carry',eyes:'eyes',hat:f.k>8?'specialHat':'hat'}[slot];
-  // Keep the thief mask on the animated face, beneath every eye pose.
-  if(f.k===20&&slot==='eyes')layer='specialHat';
+
   if(o.parent==='hat_band')layer='band';
   if(/^(wrist|cuff)/.test(o.parent))layer='cuff';
   if(o.parent.startsWith('nearHand'))layer='front';
   if(slot==='prop'&&!['holding','support'].includes(o.parent))layer='floor';
+  if(f.k===20&&slot==='prop'&&pocket.has(o.parent))layer='pocket';
   // Keep the case handle behind the hand. The rest of the item follows the grip.
   if(f.k===2&&o.parent==='heldItem'&&o.stroke)layer='carry';
   mapColors(f,s,o,slot);

@@ -139,13 +139,13 @@ export function makeSpecials(k,{P,S,E,R,G,pair,j,D,L,sway}){
  }
  function prop(q,held){
   if(k===17){
-   const a=G(q,held?-28:0,held?-26:-43,1,1,held?-14:0);
+   const a=G(q,held?-25:0,held?-20:-43,1,1,held?-14:0);
    E(a,0,1,69,85,brass);E(a,0,-2,68,82,gold);
    E(a,0,-2,55,68,'#dc9137');E(a,0,-2,50,63,butter);
    won(G(a,0,-2,1.14),'#a76724');
    for(const y of [-23,19])S(a,'M-8 '+y+'L8 '+y,brass,3)
   }else if(k===18){
-   const a=G(q,held?-30:0,held?-24:-40,1,1,held?-19:0);
+   const a=G(q,held?-23:0,held?-19:-40,1,1,held?-19:0);
    pair(a,t=>P(t,'M12 0Q38 6 34 39L10 24Z',j));
    P(a,'M-14 22L14 22L19 36L-19 36Z',ink);
    P(a,'M-19 22Q-32 -22 0 -47Q32 -22 19 22Z','#8ea6b9');
@@ -154,7 +154,7 @@ export function makeSpecials(k,{P,S,E,R,G,pair,j,D,L,sway}){
    E(a,0,-4,25,25,ink);E(a,0,-4,17,17,sky);
    S(a,'M-18 18L18 18',j,7)
   }else if(k===19){
-   const a=G(q,held?-30:0,held?-20:-28,1,1,held?-10:0);
+   const a=G(q,held?-36:0,held?-20:-28,1,1,held?-10:0);
    R(a,-46,-31,92,60,6,ink);R(a,-43,-29,86,55,4,white);
    P(a,'M-42 -27L42 -27L0 7Z','#d0dbe3');
    P(a,'M-42 -28L42 -28L0 1Z',cream);

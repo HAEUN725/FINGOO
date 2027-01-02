@@ -5,7 +5,7 @@ export function cloth(k,i){
  if(k===17&&i===10)return '#f7ead3';
  if(k===18&&i===6)return '#e26041';
  if(k===19&&i===2)return '#f5c252';
- if(k===20&&i===1)return '#34385f';
+ if(k===20&&i===1)return '#274575';
  if(k===21&&i===3)return '#398f80';
  if(k===15&&i===8)return '#617fc2';
  if(k===12&&i===7)return '#e58991';
@@ -179,7 +179,7 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
  }
  function prop(q,held){
   if(k===13){
-   const a=G(q,held?-30:0,held?-1:-16,1,1,held?-6:0);
+   const a=G(q,held?-15:0,held?-13:-16,1,1,held?-6:0);
    S(a,'M0 -21L0 -53','#46794f',5);
    P(a,'M-1 -36Q-32 -33 -34 -58Q-5 -61 -1 -36Z','#548951');
    P(a,'M1 -42Q9 -67 32 -59Q29 -36 1 -42Z','#87b255');
@@ -188,12 +188,12 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    P(a,'M-22 -21L30 -21L22 10Q19 16 8 16L-9 16Z','#d58558');
    R(a,-35,-32,70,15,4,'#e59868')
   }else if(k===14){
-   const a=G(q,held?0:33,held?0:-20,1,1,held?-13:0);
-   S(a,'M0 -84L0 20',ink,7);
+   const a=G(q,held?-3:33,held?0:-32,1,1,held?-13:0);
+   S(a,'M0 -84L0 32',ink,7);
    R(a,-75,-80,75,50,1,cream);check(a,-75,-80,6,4,12.5);
    E(a,0,-85,11,11,gold)
   }else if(k===15){
-   const a=G(q,held?-30:0,held?-19:-29,1,1,held?-10:0);
+   const a=G(q,held?-36:0,held?-19:-29,1,1,held?-10:0);
    R(a,-44,-20,88,49,4,'#41795e');
    R(a,-44,-24,88,47,4,'#c7dec0');
    R(a,-44,-29,88,46,4,'#589a7a');
@@ -201,11 +201,11 @@ export function makeCollection(k,{P,S,E,R,G,pair,j,D,L,sway}){
    E(a,-15,-6,31,31,'#599570');won(G(a,-15,-6,.63),cream);
    R(a,8,-29,18,58,1,'#f3d28d')
   }else{
-   const a=G(q,held?0:26,held?0:-14,1,1,held?-38:-27);
-   S(a,'M0 -28L0 12',felt,13);
-   R(a,-7,-26,14,9,2,ochre);
-   E(a,0,-53,63,63,felt);E(a,0,-53,52,52,'#b3d7d9');
-   won(G(a,0,-53,1.04,1.04,held?38:27),ink)
+   const a=G(q,held?-3:26,held?0:-29,1,1,held?-35:-27);
+   S(a,'M0 -37L0 32',felt,13);
+   R(a,-7,-32,14,9,2,ochre);
+   E(a,0,-61,63,63,felt);E(a,0,-61,52,52,'#b3d7d9');
+   won(G(a,0,-61,1.04,1.04,held?35:27),ink)
   }
  }
  return {jacket,hat,back,prop};

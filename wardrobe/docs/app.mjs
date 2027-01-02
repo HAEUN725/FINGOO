@@ -19,7 +19,7 @@ const names={
  luckycat:{top:'방울 망토',bottom:'복냥이 바지',shoes:'방울 단화',hat:'삼색 고양이 모자',back:'삼색 꼬리',prop:'행운 금화'},
  orbit:{top:'우주복 상의',bottom:'우주복 하의',shoes:'우주 부츠',hat:'우주 헬멧',back:'로켓 추진기',prop:'상승 로켓'},
  courier:{top:'배달부 재킷',bottom:'배달부 반바지',shoes:'배달부 단화',hat:'날개 우편 모자',back:'우편 날개',prop:'배당 봉투'},
- diamond:{top:'크라바트 재킷',bottom:'괴도 팬츠',shoes:'괴도 구두',hat:'깃털 페도라',eyes:'괴도 가면',back:'밤하늘 망토',prop:'블루 다이아'},
+ diamond:{top:'HOLD 저지와 다이아 장갑',bottom:'트레이닝 팬츠',shoes:'코트화',hat:'다이아 비니',eyes:'결의에 찬 눈썹',back:'응원 머플러',prop:'보유 주식 증서'},
  dragon:{top:'엽전 후디',bottom:'아기 용 바지',shoes:'아기 용 부츠',hat:'아기 용 후드',back:'용 꼬리',prop:'금빛 여의주'},
  saver:{top:'리본 카디건',bottom:'코튼 팬츠',shoes:'메리제인',hat:'체리 베레모',back:'가죽 책가방',prop:'돼지저금통'},
  racer:{top:'레이싱 재킷',bottom:'레이싱 팬츠',shoes:'레이싱화',hat:'레이싱 헬멧',back:'레이싱 스카프',prop:'체크 깃발'},
@@ -38,7 +38,7 @@ function dots(target,f,i,click){
 }
 async function start(){
  const embedded=window.bundle;
- const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=trio2').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=trio2').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=trio2').then(r=>r.json())]);
+ const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=grip1').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=grip1').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=grip1').then(r=>r.json())]);
  if(db.length!==original.byteLength)throw Error('RIV version mismatch');
  if(embedded)rive.RuntimeLoader.setWasmBinary(embedded.wasm);
  else rive.RuntimeLoader.setWasmUrl(new URL('runtime/rive.wasm',location.href).href);

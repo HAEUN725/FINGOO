@@ -135,7 +135,7 @@ export function makeGacha(k,{P,S,E,R,G,pair,j,D,L,sway}){
  }
  function prop(q,held){
   if(k===9){
-   const t=G(q,held?-19:0,held?-22:-21,1,1,held?-5:0);
+   const t=G(q,held?-17:0,held?-20:-21,1,1,held?-5:0);
    function bar(b){
     P(b,'M-44 5L-40 -7Q-39 -10 -36 -11L-25 -16Q-22 -17 -20 -17L35 -17Q38 -17 39 -14L44 -1Q45 2 42 4L30 10Q27 11 24 11L-40 11Q-46 11 -44 5Z','#ce8c33');
     P(b,'M-44 5L-40 -7Q-39 -10 -35 -10L22 -10Q25 -10 26 -7L30 6Q31 10 26 10L-40 10Q-46 10 -44 5Z','#eeb44b');
@@ -144,7 +144,7 @@ export function makeGacha(k,{P,S,E,R,G,pair,j,D,L,sway}){
    }
    bar(G(t,0,10));bar(G(t,-1,-12,.88))
   }else if(k===10){
-   const t=G(q,held?-29:0,held?-24:-31,1,1,held?-8:0);
+   const t=G(q,held?-34:0,held?-24:-31,1,1,held?-8:0);
    R(t,-45,-35,90,68,9,deep);R(t,-45,-35,90,65,9,ink);
    R(t,-39,-29,78,53,5,'#30435d');
    for(const [x,y,l,a] of [[-27,8,12,1],[-14,2,10,0],[-1,-2,16,1],[12,-8,10,0],[25,-13,14,1]]){
@@ -153,7 +153,7 @@ export function makeGacha(k,{P,S,E,R,G,pair,j,D,L,sway}){
     R(t,x-1,y-l/2-5,2,l+10,1,color)
    }
   }else{
-   const t=G(q,held?-30:0,held?-26:-39,1,1,held?-7:0);
+   const t=G(q,held?-18:0,held?-36:-39,1,1,held?-7:0);
    P(t,'M-12 -22Q-29 -45 -18 -44Q-11 -42 -5 -46Q2 -51 9 -46Q12 -44 18 -44Q30 -47 12 -22Z','#e4ab4f');
    P(t,'M-11 -23C-28 -10 -42 0 -42 18C-42 35 -30 40 0 40C30 40 42 35 42 18C42 0 28 -10 11 -23Z','#da9c45');
    P(t,'M-11 -23C-28 -10 -39 2 -39 15C-39 30 -24 34 0 34C27 34 41 29 41 14Q40 -1 11 -23Z','#f3c66c');
