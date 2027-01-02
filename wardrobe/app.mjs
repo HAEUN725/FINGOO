@@ -1,11 +1,19 @@
 import {preset,resolve,apply,customize} from './adapter.mjs';
 const $=s=>document.querySelector(s),elm=(tag,content)=>{let e=document.createElement(tag);if(content!==undefined)e.textContent=content;return e};
 const labels={top:'상의',bottom:'하의',shoes:'신발',hat:'모자',eyes:'안경',back:'등',prop:'소품'};
+// Look up part names by family, independently of the order in the viewer.
 const names={
- top:['수집가 재킷','정장 재킷','달나라 상의','존버 후디','거북이 후디','집업','개미 후디','야수 집업','은행 제복','방송 재킷','핀스트라이프 조끼','저축 후디','작업용 멜빵','레이싱 재킷','고래 후디','트렌치코트'],
- bottom:['체크 바지','정장 바지','달나라 바지','존버 바지','거북이 바지','민트 바지','개미 바지','야수 바지','제복 바지','슬랙스','정장 팬츠','코튼 팬츠','데님 팬츠','레이싱 팬츠','조거 팬츠','체크 팬츠'],
- shoes:['수집가 구두','정장 구두','슬리퍼','운동화','거북이 운동화','민트 운동화','개미 운동화','야수 구두','제복 구두','로퍼','옥스퍼드화','캔버스화','작업화','레이싱화','러닝화','더비 슈즈'],
- hat:{2:'수면 모자',3:'야구 모자',6:'뒤집은 모자',8:'은행 정모',9:'방송 헤드셋',10:'실크햇',11:'돼지 저금통 모자',12:'밀짚모자',13:'레이싱 헬멧',14:'고래 모자',15:'체크 헌팅캡'},eyes:{0:'둥근 안경',7:'선글라스',10:'금테 외알안경'},back:{4:'거북이 등딱지',9:'테크 백팩',12:'수확 바구니',13:'레이싱 스카프',14:'고래 꼬리'},prop:{1:'서류 가방',4:'커피',5:'종이비행기',6:'스마트폰',7:'노트북',8:'골드바',9:'시세 차트',10:'원화 주머니',11:'저축 통장',12:'복리 화분',13:'체크 깃발',14:'지폐 다발',15:'원화 돋보기'}
+ bluechip:{top:'수집가 재킷',bottom:'체크 바지',shoes:'수집가 구두',eyes:'둥근 안경'},
+ broker:{top:'정장 재킷',bottom:'정장 바지',shoes:'정장 구두',prop:'서류 가방'},
+ moon:{top:'달나라 상의',bottom:'달나라 바지',shoes:'슬리퍼',hat:'수면 모자'},
+ hold:{top:'존버 후디',bottom:'존버 바지',shoes:'운동화',hat:'야구 모자'},
+ turtle:{top:'거북이 후디',bottom:'거북이 바지',shoes:'거북이 운동화',back:'거북이 등딱지',prop:'커피'},
+ cut:{top:'집업',bottom:'민트 바지',shoes:'민트 운동화',prop:'종이비행기'},
+ ant:{top:'개미 후디',bottom:'개미 바지',shoes:'개미 운동화',hat:'뒤집은 모자',prop:'스마트폰'},
+ beast:{top:'야수 집업',bottom:'야수 바지',shoes:'야수 구두',eyes:'선글라스',prop:'노트북'},
+ saver:{top:'저축 후디',bottom:'코튼 팬츠',shoes:'캔버스화',hat:'돼지 저금통 모자',prop:'저축 통장'},
+ racer:{top:'레이싱 재킷',bottom:'레이싱 팬츠',shoes:'레이싱화',hat:'레이싱 헬멧',back:'레이싱 스카프',prop:'체크 깃발'},
+ whale:{top:'고래 후디',bottom:'조거 팬츠',shoes:'러닝화',hat:'고래 모자',back:'고래 꼬리',prop:'지폐 다발'}
 };
 const popup=$('#popup'),play=$('#play');
 let timer;
@@ -20,7 +28,7 @@ function dots(target,f,i,click){
 }
 async function start(){
  const embedded=window.bundle;
- const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=finance8').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=finance8').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=finance8').then(r=>r.json())]);
+ const [db,original,thumbs]=embedded?[embedded.db,embedded.bytes,embedded.thumbs]:await Promise.all([fetch('wardrobe.json?v=trio1').then(r=>r.json()),fetch('FINGOO_Wardrobe.riv?v=trio1').then(r=>r.arrayBuffer()),fetch('thumbs.json?v=trio1').then(r=>r.json())]);
  if(db.length!==original.byteLength)throw Error('RIV version mismatch');
  if(embedded)rive.RuntimeLoader.setWasmBinary(embedded.wasm);
  else rive.RuntimeLoader.setWasmUrl(new URL('runtime/rive.wasm',location.href).href);
@@ -44,7 +52,9 @@ async function start(){
   $('#restore').textContent=custom?'이 세트로 복원':'';
   const gacha=f.category==='gacha';
   pressed($('#sub'),!gacha);pressed($('#gacha'),gacha);
-  $('#count').textContent=catalog.filter(item=>item.category===f.category).length+'종 × '+f.variants.length+'색';
+  const total=catalog.filter(item=>item.category===f.category).length;
+  $('#sets').classList.toggle('special',total===3);
+  $('#count').textContent=total+'종 × '+f.variants.length+'색';
   [...$('#sets').children].forEach((e,n)=>{pressed(e,n===k);e.hidden=catalog[n].category!==f.category});
   dots($('#mainpalette'),f,i,n=>choose(k,n));
   for(const key of keys){
@@ -87,7 +97,7 @@ async function start(){
   if(!['top','bottom','shoes'].includes(key))select.add(new Option('없음',''));
   for(const category of ['subscription','gacha']){
    const group=elm('optgroup');group.label=category==='gacha'?'가챠 스킨':'구독 스킨';
-   catalog.forEach((f,n)=>{if(f.slots.includes(key)&&f.category===category)group.append(new Option(names[key][n],n))});
+   catalog.forEach((f,n)=>{if(f.slots.includes(key)&&f.category===category)group.append(new Option(names[f.id][key],n))});
    if(group.children.length)select.append(group);
   }
   select.onchange=()=>{const idx=+select.value;look[key]=select.value===''?null:[idx,catalog[idx].hero];update()};
